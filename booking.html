@@ -523,6 +523,18 @@ function buildPicker(){
       checkIn = a; checkOut = b; paintDates(); quote();
     }
   });
+  // pre-select dates passed from homepage floating Quick Book bar (?checkIn=&checkOut=&guests=)
+  if (!window._qbApplied) {
+    window._qbApplied = true;
+    const qp = new URLSearchParams(location.search);
+    const qIn = qp.get('checkIn'), qOut = qp.get('checkOut'), qG = Number(qp.get('guests'));
+    if (qG >= 1 && qG <= 12) setGuests(qG);
+    if (qIn && qOut && /^\d{4}-\d{2}-\d{2}$/.test(qIn) && /^\d{4}-\d{2}-\d{2}$/.test(qOut) && qOut > qIn && !rangeHasBlocked(qIn, qOut)) {
+      checkIn = qIn; checkOut = qOut;
+      fp.setDate([qIn, qOut], false);
+      paintDates(); quote();
+    }
+  }
 }
 const showDateErr = m => { $('dateErr').textContent = m; $('dateErr').hidden = false; };
 const hideDateErr = () => { $('dateErr').hidden = true; };

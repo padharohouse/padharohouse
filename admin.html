@@ -555,6 +555,23 @@
             <p class="text-[11px] text-muted mt-2" id="blEmpty" hidden>No blog posts yet — click "Add blog post" or Save to keep the 6 default SEO articles.</p>
           </div>
 
+          <!-- GUEST REVIEWS MANAGER -->
+          <div class="card p-6 lg:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-serif text-xl mb-1">Guest Reviews &amp; Ratings</h3>
+                <p class="text-xs text-muted">Add, edit, hide/unhide, reorder or remove real guest reviews shown on the homepage.</p>
+              </div>
+              <button class="btn btn-g" id="rvAdd" type="button"><i data-lucide="plus" class="w-4 h-4"></i> Add review</button>
+            </div>
+            <div class="mb-3">
+              <label class="lbl">Google Business review link (optional)</label>
+              <input class="inp text-xs" id="sGoogleRev" placeholder="https://g.page/r/..." />
+            </div>
+            <div id="rvList" class="space-y-2.5"></div>
+            <p class="text-[11px] text-muted mt-2" id="rvEmpty">No reviews added yet — the homepage honestly invites your first guests to share their story.</p>
+          </div>
+
           <div class="space-y-5">
             <div class="card p-6">
               <h3 class="font-serif text-xl mb-1">Contact &amp; links</h3>
@@ -1494,9 +1511,12 @@ function paintSite(){
   BLOGS = Array.isArray(SITE.blogs) && SITE.blogs.length
     ? SITE.blogs.map(b => ({ ...b, content: Array.isArray(b.content) ? b.content.slice() : String(b.content || '').split(/\n\s*\n/).filter(Boolean) }))
     : SITE_DEFAULTS.blogs.map(b => ({ ...b, content: b.content.slice() }));
+  REVIEWS = Array.isArray(SITE.reviews) ? SITE.reviews.map(r => ({ ...r })) : [];
+  if ($('sGoogleRev')) $('sGoogleRev').value = SITE.googleReviewUrl || '';
   paintHeroMedia();
   paintHeritage();
   paintBlogs();
+  paintReviews();
   $('sWa').value = v('whatsappNumber');
   $('sPhone').value = v('displayPhone');
   $('sEmail').value = v('email');
@@ -1512,7 +1532,51 @@ function paintSite(){
 }
 
 /* ---------- hero photos / video / reels managers ---------- */
-let HERO_PHOTOS = [], REELS = [], HERO_VIDEO = '', HERO_MODE = 'photos', HERITAGE = [], BLOGS = [];
+let HERO_PHOTOS = [], REELS = [], HERO_VIDEO = '', HERO_MODE = 'photos', HERITAGE = [], BLOGS = [], REVIEWS = [];
+
+function paintReviews(){
+  const box = $('rvList'); if (!box) return;
+  $('rvEmpty').hidden = REVIEWS.length > 0;
+  box.innerHTML = REVIEWS.map((r, i) => `
+    <div class="mm-row" style="align-items:flex-start;flex-wrap:wrap;gap:.6rem">
+      <div class="mm-grow grid sm:grid-cols-4 gap-2" style="min-width:240px">
+        <input class="inp text-xs sm:col-span-2" data-rv="name" data-i="${i}" placeholder="Guest name *" value="${esc(r.name || '')}" />
+        <input class="inp text-xs" data-rv="city" data-i="${i}" placeholder="City (e.g. Mumbai)" value="${esc(r.city || '')}" />
+        <select class="inp text-xs" data-rv="rating" data-i="${i}">
+          ${[5,4,3,2,1].map(n => `<option value="${n}" ${(Number(r.rating)||5)===n?'selected':''}>${'★'.repeat(n)} (${n})</option>`).join('')}
+        </select>
+        <input class="inp text-xs" data-rv="date" data-i="${i}" placeholder="Month Year (e.g. Dec 2026)" value="${esc(r.date || '')}" />
+        <textarea class="inp text-xs sm:col-span-3" rows="2" data-rv="text" data-i="${i}" placeholder="Guest review quote *">${esc(r.text || '')}</textarea>
+      </div>
+      <div class="mm-btns">
+        <button class="btn btn-g" type="button" data-rvup="${i}" ${i===0?'disabled':''}><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+        <button class="btn btn-g" type="button" data-rvdn="${i}" ${i===REVIEWS.length-1?'disabled':''}><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+        <button class="btn btn-g" type="button" data-rvtog="${i}" title="Hide / Unhide"><i data-lucide="${r.active === false ? 'eye' : 'eye-off'}" class="w-4 h-4"></i></button>
+        <button class="btn btn-d" type="button" data-rvdel="${i}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('[data-rv]').forEach(el => el.addEventListener('input', e => {
+    const i = +e.target.dataset.i, k = e.target.dataset.rv;
+    REVIEWS[i][k] = k === 'rating' ? Number(e.target.value) : e.target.value;
+  }));
+  box.querySelectorAll('[data-rvup]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.rvup; [REVIEWS[i-1], REVIEWS[i]] = [REVIEWS[i], REVIEWS[i-1]]; paintReviews();
+  }));
+  box.querySelectorAll('[data-rvdn]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.rvdn; [REVIEWS[i+1], REVIEWS[i]] = [REVIEWS[i], REVIEWS[i+1]]; paintReviews();
+  }));
+  box.querySelectorAll('[data-rvtog]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.rvtog; REVIEWS[i].active = REVIEWS[i].active === false; paintReviews();
+  }));
+  box.querySelectorAll('[data-rvdel]').forEach(b => b.addEventListener('click', () => {
+    REVIEWS.splice(+b.dataset.rvdel, 1); paintReviews();
+  }));
+  icons();
+}
+$('rvAdd').addEventListener('click', () => {
+  REVIEWS.unshift({ name:'', city:'', rating:5, date:'', text:'', active:true });
+  paintReviews(); toast('Review row added — fill details & press Save site settings');
+});
 
 function blogSlug(t){
   return String(t || 'post').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0, 64) || 'post';
@@ -1819,6 +1883,15 @@ $('saveSite').addEventListener('click', async () => {
         excerpt: (b.excerpt || '').trim(),
         content: Array.isArray(b.content) ? b.content.filter(Boolean) : String(b.content || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean),
         active: b.active !== false
+      })),
+      googleReviewUrl: $('sGoogleRev') ? $('sGoogleRev').value.trim() : '',
+      reviews: REVIEWS.filter(r => r && r.name && r.name.trim() && r.text && r.text.trim()).map(r => ({
+        name: r.name.trim(),
+        city: (r.city || '').trim(),
+        rating: Math.min(5, Math.max(1, Number(r.rating) || 5)),
+        date: (r.date || '').trim(),
+        text: r.text.trim(),
+        active: r.active !== false
       })),
       cloudinaryCloudName: $('sCloudName').value.trim(),
       cloudinaryUploadPreset: $('sCloudPreset').value.trim(),

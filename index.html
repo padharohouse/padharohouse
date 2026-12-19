@@ -382,6 +382,7 @@
       <nav class="hidden lg:flex items-center gap-8">
         <a href="index.html" class="nav-link active">Home</a>
         <a href="#suite" class="nav-link">The Suite</a>
+        <a href="day-at-padharo.html" class="nav-link">A Day Here</a>
         <a href="#heritage" class="nav-link">Heritage Circle</a>
         <a href="#gallery" class="nav-link">Gallery</a>
         <a href="#location" class="nav-link">Location</a>
@@ -395,6 +396,7 @@
     <div id="mobileNav" class="hidden lg:hidden bg-white shadow-lg mx-4 rounded-xl overflow-hidden">
       <a href="index.html" class="block px-5 py-3 border-b border-cream hover:bg-cream">Home</a>
       <a href="#suite" class="block px-5 py-3 border-b border-cream hover:bg-cream">The Suite</a>
+      <a href="day-at-padharo.html" class="block px-5 py-3 border-b border-cream hover:bg-cream">A Day Here ✨</a>
       <a href="#heritage" class="block px-5 py-3 border-b border-cream hover:bg-cream">Heritage Circle</a>
       <a href="#gallery" class="block px-5 py-3 border-b border-cream hover:bg-cream">Gallery</a>
       <a href="#location" class="block px-5 py-3 border-b border-cream hover:bg-cream">Location</a>
@@ -438,6 +440,30 @@
     <button class="hero-arrow next" aria-label="Next photo">›</button>
     <div class="hero-dots" aria-hidden="true"></div>
   </section>
+
+  <!-- Floating "Book Dates" quick-check bar (desktop) -->
+  <div class="hidden md:block relative z-30 -mt-9 px-5">
+    <form id="quickBookBar" action="booking.html" method="get" class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-[#e6d8c6] p-3 grid grid-cols-[1fr_1fr_0.75fr_auto] gap-3 items-center">
+      <label class="px-3 py-1.5 border-r border-[#efe6da] block">
+        <span class="block text-[10px] uppercase tracking-wider font-bold text-muted">Check-in</span>
+        <input type="date" name="checkIn" id="qbIn" class="w-full text-sm font-medium text-ink bg-transparent outline-none mt-0.5 cursor-pointer" required />
+      </label>
+      <label class="px-3 py-1.5 border-r border-[#efe6da] block">
+        <span class="block text-[10px] uppercase tracking-wider font-bold text-muted">Check-out</span>
+        <input type="date" name="checkOut" id="qbOut" class="w-full text-sm font-medium text-ink bg-transparent outline-none mt-0.5 cursor-pointer" required />
+      </label>
+      <label class="px-3 py-1.5 block">
+        <span class="block text-[10px] uppercase tracking-wider font-bold text-muted">Guests</span>
+        <select name="guests" id="qbGuests" class="w-full text-sm font-medium text-ink bg-transparent outline-none mt-0.5 cursor-pointer">
+          <option value="2" selected>2 Guests</option>
+          <option value="1">1 Guest</option>
+          <option value="3">3 Guests</option>
+          <option value="4">4 Guests</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary text-sm px-6 py-3.5 whitespace-nowrap">Check Availability</button>
+    </form>
+  </div>
 
   <!-- 3 highlights: floating editorial typography + layered Great Wall vector ridge + transparent Amer–Jaigarh ink art -->
   <section class="relative overflow-hidden raja-highlights border-b border-[#eadbc4] pt-8 sm:pt-14 pb-0">
@@ -508,6 +534,54 @@
             <a data-wa href="https://wa.me/919461884005" target="_blank" rel="noopener" class="btn btn-outline text-sm">Ask on WhatsApp</a>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- A Day at Padharo House — visual storytelling preview -->
+  <section id="dayStory" class="py-16 md:py-24 bg-[#1c1612] text-white raja-sec raja-reels">
+    <div class="max-w-7xl mx-auto px-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal">
+        <div>
+          <div class="eyebrow text-gold mb-2">Experience The Rhythm</div>
+          <h2 class="font-serif text-3xl md:text-4xl">A Day at Padharo House</h2>
+          <p class="text-white/70 text-sm mt-2 max-w-lg">From misty sunrise chai facing Jaigarh to candlelit dinners under the skylight — picture your stay before you arrive.</p>
+        </div>
+        <a href="day-at-padharo.html" class="btn btn-primary text-sm self-start sm:self-auto shrink-0"><i data-lucide="play" class="w-4 h-4"></i> Watch Interactive Story</a>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="day-at-padharo.html" class="group rounded-2xl overflow-hidden border border-white/10 bg-white/5 hover:border-gold/50 transition">
+          <div class="overflow-hidden aspect-[16/10]"><img src="assets/story/day-01-sunrise-chai.jpg" alt="7:30 AM Sunrise chai facing Jaigarh Fort at Padharo House" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" /></div>
+          <div class="p-4">
+            <div class="text-[11px] font-bold tracking-wider text-gold uppercase">7:30 AM</div>
+            <div class="font-serif text-lg mt-0.5 leading-snug">Sunrise Chai</div>
+            <p class="text-xs text-white/65 mt-1">Clay kulhads by the jharokha window facing Jaigarh.</p>
+          </div>
+        </a>
+        <a href="day-at-padharo.html" class="group rounded-2xl overflow-hidden border border-white/10 bg-white/5 hover:border-gold/50 transition">
+          <div class="overflow-hidden aspect-[16/10]"><img src="assets/story/day-02-amer-walk.jpg" alt="8:30 AM Quiet morning walk to Amer Fort" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" /></div>
+          <div class="p-4">
+            <div class="text-[11px] font-bold tracking-wider text-gold uppercase">8:30 AM</div>
+            <div class="font-serif text-lg mt-0.5 leading-snug">Amer Fort Walk</div>
+            <p class="text-xs text-white/65 mt-1">50 m to the gate — beat the coaches to Suraj Pol.</p>
+          </div>
+        </a>
+        <a href="day-at-padharo.html" class="group rounded-2xl overflow-hidden border border-white/10 bg-white/5 hover:border-gold/50 transition">
+          <div class="overflow-hidden aspect-[16/10]"><img src="assets/story/day-03-jhula-golden.jpg" alt="5:00 PM Jhula golden hour at Padharo House" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" /></div>
+          <div class="p-4">
+            <div class="text-[11px] font-bold tracking-wider text-gold uppercase">5:00 PM</div>
+            <div class="font-serif text-lg mt-0.5 leading-snug">Jhula Golden Hour</div>
+            <p class="text-xs text-white/65 mt-1">Unwind on the carved swing as hills glow amber.</p>
+          </div>
+        </a>
+        <a href="day-at-padharo.html" class="group rounded-2xl overflow-hidden border border-white/10 bg-white/5 hover:border-gold/50 transition">
+          <div class="overflow-hidden aspect-[16/10]"><img src="assets/story/day-04-night-dinner.jpg" alt="8:00 PM Candlelit dinner with floodlit Amer Fort view" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" /></div>
+          <div class="p-4">
+            <div class="text-[11px] font-bold tracking-wider text-gold uppercase">8:00 PM</div>
+            <div class="font-serif text-lg mt-0.5 leading-snug">Floodlit Fort Dinner</div>
+            <p class="text-xs text-white/65 mt-1">Candles under the skylight, Amer lit outside.</p>
+          </div>
+        </a>
       </div>
     </div>
   </section>
@@ -690,6 +764,24 @@
     </div>
   </section>
 
+  <!-- Guest Reviews & Rating Showcase (dynamic from site_settings.reviews) -->
+  <section id="reviews" class="py-16 md:py-24 bg-[#faf2e6] raja-sec raja-enquire">
+    <div class="max-w-6xl mx-auto px-5">
+      <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+        <div class="eyebrow mb-2">Guest Voices</div>
+        <h2 class="font-serif text-3xl md:text-4xl"><span class="h-line">Stories from our guests</span></h2>
+      </div>
+      <div id="reviewsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="sm:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-[#efe6da] p-8 sm:p-10 text-center max-w-2xl mx-auto">
+          <div class="text-gold text-xl tracking-widest mb-2">★★★★★</div>
+          <h3 class="font-serif text-2xl mb-2">Be among our very first guests</h3>
+          <p class="text-muted text-sm leading-relaxed mb-5">We've just opened our doors opposite Amer Fort and prefer real guest stories over invented reviews. Stay with us and share your experience on Google!</p>
+          <a id="googleRevLink" href="https://www.google.com/maps/search/?api=1&query=26.987683983961603,75.8550010443521" target="_blank" rel="noopener" class="btn btn-outline text-sm"><i data-lucide="star" class="w-4 h-4"></i> View on Google</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- FAQ -->
   <section id="faq" class="py-20 md:py-28 bg-white raja-sec raja-faq">
     <div class="max-w-3xl mx-auto px-5">
@@ -834,8 +926,13 @@
         </ul>
       </div>
     </div>
-    <div class="max-w-7xl mx-auto px-5 mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 text-xs">
+    <div class="max-w-7xl mx-auto px-5 mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
       <span>© 2026 Padharo House · GSTIN 08BEPPG3869F1Z4 · All rights reserved.</span>
+      <span class="flex flex-wrap justify-center gap-4">
+        <a href="privacy.html" class="hover:text-gold">Privacy Policy</a>
+        <a href="terms.html" class="hover:text-gold">Terms &amp; House Rules</a>
+        <a href="cancellation-refund.html" class="hover:text-gold">Cancellation &amp; Refund</a>
+      </span>
       <span>Amer, Jaipur · Opposite the Amer Fort</span>
     </div>
   </footer>
@@ -1085,10 +1182,54 @@
     if (db) {
       onSnapshot(doc(db, 'config', 'site_settings'), snap => {
         SITE = { ...SITE_FALLBACK, ...(snap.exists() ? snap.data() : {}) };
-        applySite(); renderReels(); renderHeritage();
+        applySite(); renderReels(); renderHeritage(); renderReviews();
       }, e => console.warn('site settings listen failed', e));
     } else {
-      applySite(); renderReels(); renderHeritage();
+      applySite(); renderReels(); renderHeritage(); renderReviews();
+    }
+
+    /* ---- Quick Book Bar default dates (tomorrow -> day after) ---- */
+    (function initQuickBook(){
+      const ci = document.getElementById('qbIn'), co = document.getElementById('qbOut');
+      if (!ci || !co) return;
+      const fmt = d => d.toISOString().slice(0, 10);
+      const t = new Date(), d1 = new Date(t.getTime() + 86400000), d2 = new Date(t.getTime() + 3*86400000);
+      ci.min = fmt(t); co.min = fmt(d1);
+      if (!ci.value) ci.value = fmt(d1);
+      if (!co.value) co.value = fmt(d2);
+      ci.addEventListener('change', () => {
+        if (co.value <= ci.value) {
+          const n = new Date(ci.value + 'T00:00:00'); n.setDate(n.getDate() + 2);
+          co.value = fmt(n);
+        }
+        const m = new Date(ci.value + 'T00:00:00'); m.setDate(m.getDate() + 1);
+        co.min = fmt(m);
+      });
+    })();
+
+    /* ---- Dynamic Guest Reviews (site_settings.reviews) ---- */
+    function renderReviews(){
+      const gLink = document.getElementById('googleRevLink');
+      if (gLink && SITE.googleReviewUrl) gLink.href = SITE.googleReviewUrl;
+      const grid = document.getElementById('reviewsGrid');
+      if (!grid) return;
+      const list = (Array.isArray(SITE.reviews) ? SITE.reviews : []).filter(r => r && r.name && r.text && r.active !== false);
+      if (!list.length) return; // keep honest "Be our first guest" card
+      grid.innerHTML = list.map(r => {
+        const stars = '★'.repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)));
+        return `<article class="bg-white rounded-2xl border border-[#efe6da] p-6 flex flex-col">
+          <div class="text-gold tracking-widest text-sm mb-3">${stars}</div>
+          <p class="text-ink/90 text-sm leading-relaxed flex-1">&ldquo;${esc(r.text)}&rdquo;</p>
+          <div class="mt-4 pt-3 border-t border-[#efe6da] flex items-center justify-between gap-2 text-xs">
+            <b class="text-ink font-serif text-sm">${esc(r.name)}</b>
+            <span class="text-muted">${esc([r.city, r.date].filter(Boolean).join(' · '))}</span>
+          </div>
+        </article>`;
+      }).join('') + (SITE.googleReviewUrl
+        ? `<div class="sm:col-span-2 lg:col-span-3 text-center mt-2">
+             <a href="${esc(SITE.googleReviewUrl)}" target="_blank" rel="noopener" class="btn btn-outline text-sm"><i data-lucide="star" class="w-4 h-4"></i> Read &amp; Leave a Google Review</a>
+           </div>` : '');
+      refreshIcons();
     }
 
     /* ============================================================

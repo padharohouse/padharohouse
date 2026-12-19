@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Day at Padharo House — Visual Story | Amer Fort, Jaipur</title>
+  <meta name="description" content="Experience a full day at Padharo House in Amer, Jaipur — from 7:30 AM sunrise chai facing Jaigarh Fort and quiet walks to Amer Fort, to 5:00 PM jhula golden hour and candlelit dinner beneath the skylight." />
+  <link rel="canonical" href="https://padharohouse.in/day-at-padharo.html" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <meta property="og:title" content="A Day at Padharo House — Interactive Story" />
+  <meta property="og:description" content="Four unforgettable moments from sunrise to starlight inside our private single-suite heritage homestay opposite Amer Fort." />
+  <meta property="og:image" content="https://padharohouse.in/assets/story/day-03-jhula-golden.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { terra:'#A0472A', terradark:'#853a22', gold:'#C0923B', cream:'#FBF6EE', sand:'#EFE3D3', ink:'#2B2620', muted:'#6E645A' },
+      fontFamily: { serif:['"Playfair Display"','serif'], sans:['Inter','sans-serif'] }
+    }}};
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body{background:#18120e;color:#fff;transition:background-color 1.1s ease;}
+    .stage-wrap{position:relative;border-radius:1.5rem;overflow:hidden;box-shadow:0 36px 80px -20px rgba(0,0,0,.65);border:1px solid rgba(192,146,59,.28);}
+    .stage-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;transition:opacity .7s ease;animation:storyKen 9s ease-in-out infinite alternate;}
+    @keyframes storyKen{from{transform:scale(1.0) translateX(-1%)}to{transform:scale(1.08) translateX(1%)}}
+    .stage-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,10,7,.18) 0%,rgba(15,10,7,.06) 45%,rgba(15,10,7,.78) 100%);pointer-events:none;}
+    .ch-btn{transition:all .25s ease;}
+    .ch-btn.on{background:rgba(192,146,59,.20);border-color:#C0923B;color:#fff;}
+    .ch-prog{height:2px;background:rgba(255,255,255,.16);overflow:hidden;border-radius:99px;}
+    .ch-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#A0472A,#C0923B);transition:width .12s linear;}
+    .toggle-pill{background:rgba(18,11,7,.66);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);}
+    .toggle-pill button.on{background:#C0923B;color:#1b1512;font-weight:700;}
+    @media (prefers-reduced-motion:reduce){.stage-img{animation:none;}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="max-w-7xl mx-auto px-5 flex items-center justify-between h-[74px]">
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="assets/logo-mark-white.png" alt="Padharo House" class="h-11 w-auto" />
+        <span class="brand-name font-serif text-xl font-semibold tracking-wide text-white hidden sm:block">Padharo House</span>
+      </a>
+      <nav class="hidden lg:flex items-center gap-7 text-sm">
+        <a href="index.html" class="text-white/80 hover:text-gold">Home</a>
+        <a href="index.html#suite" class="text-white/80 hover:text-gold">The Suite</a>
+        <a href="day-at-padharo.html" class="text-gold font-semibold">A Day Here</a>
+        <a href="blog.html" class="text-white/80 hover:text-gold">Journal</a>
+      </nav>
+      <a href="booking.html" class="btn btn-primary text-sm">Book Your Stay</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-20">
+    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+      <div class="eyebrow text-gold mb-2">Interactive Visual Story</div>
+      <h1 class="font-serif text-3xl sm:text-5xl leading-tight mb-3">A Day at <span class="text-gold">Padharo House</span></h1>
+      <p class="text-white/70 text-sm sm:text-base">Four quiet chapters from sunrise chai to candlelit starlight. Toggle between the storybook scene and the real room inside your private suite.</p>
+    </div>
+
+    <!-- Cinema Stage -->
+    <div class="stage-wrap mb-6">
+      <img id="sImg" src="assets/story/day-01-sunrise-chai.jpg" alt="7:30 AM Sunrise Chai facing Jaigarh Fort at Padharo House" class="stage-img" />
+      <div class="stage-scrim"></div>
+
+      <!-- Top controls: view toggle & autoplay -->
+      <div class="absolute top-3 left-3 right-3 sm:top-5 sm:left-5 sm:right-5 flex items-center justify-between gap-2 z-10 flex-wrap">
+        <div class="toggle-pill rounded-full p-1 inline-flex text-xs">
+          <button id="viewStory" class="on px-3 py-1.5 rounded-full transition" type="button">Story Scene</button>
+          <button id="viewReal" class="px-3 py-1.5 rounded-full text-white/85 transition" type="button">Real Photo</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="playBtn" type="button" class="toggle-pill px-3.5 py-1.5 rounded-full text-xs text-white flex items-center gap-1.5 hover:border-gold">
+            <i data-lucide="pause" class="w-3.5 h-3.5" id="playIco"></i>
+            <span id="playTxt">Pause</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom caption overlay -->
+      <div class="absolute left-4 right-4 bottom-4 sm:left-7 sm:right-7 sm:bottom-6 z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 text-gold text-xs uppercase tracking-[.2em] font-semibold mb-1.5">
+            <span id="sTime">7:30 AM</span><span>·</span><span id="sPlace">Jharokha Window</span>
+          </div>
+          <h2 id="sTitle" class="font-serif text-2xl sm:text-4xl leading-tight mb-1.5">Sunrise chai facing Jaigarh Fort</h2>
+          <p id="sDesc" class="text-white/85 text-xs sm:text-sm leading-relaxed">The morning mist lifts off the Aravalli hills as golden light touches the sandstone ramparts. Steaming masala chai in clay kulhads — no alarms, no city noise.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="prevCh" aria-label="Previous chapter" class="w-10 h-10 rounded-full bg-white/15 border border-white/35 grid place-items-center hover:bg-white/25">‹</button>
+          <button id="nextCh" aria-label="Next chapter" class="w-10 h-10 rounded-full bg-white/15 border border-white/35 grid place-items-center hover:bg-white/25">›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="ch-prog mb-5"><i id="progFill"></i></div>
+
+    <!-- Chapter selector strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-14" id="chStrip"></div>
+
+    <!-- Editorial story CTA -->
+    <div class="rounded-3xl border border-gold/25 bg-white/5 backdrop-blur p-7 sm:p-10 text-center max-w-3xl mx-auto">
+      <div class="eyebrow text-gold mb-2">Only One Suite</div>
+      <h3 class="font-serif text-2xl sm:text-3xl mb-3">Ready to live this day yourself?</h3>
+      <p class="text-white/75 text-sm sm:text-base mb-6">Because Padharo House is a single private suite right opposite Amer Fort, every morning view, hanging swing evening, and quiet sky is yours alone.</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="booking.html" class="btn btn-primary">Check Dates &amp; Book</a>
+        <a href="index.html" class="btn btn-ghost">Back to Homepage</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-white/10 py-8 text-center text-xs text-white/55">
+    <div class="max-w-7xl mx-auto px-5 flex flex-col sm:flex-row justify-between gap-2">
+      <span>© 2026 Padharo House · GSTIN 08BEPPG3869F1Z4</span>
+      <span class="flex justify-center gap-4">
+        <a href="privacy.html" class="hover:text-gold">Privacy</a>
+        <a href="terms.html" class="hover:text-gold">Terms</a>
+        <a href="cancellation-refund.html" class="hover:text-gold">Cancellation</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    const CHAPTERS = [
+      {
+        time:'7:30 AM', place:'Jharokha Window',
+        title:'Sunrise chai facing Jaigarh Fort',
+        desc:'The morning mist lifts off the Aravalli hills as golden light touches the sandstone ramparts. Steaming masala chai in clay kulhads — no alarms, no city noise.',
+        story:'assets/story/day-01-sunrise-chai.jpg',
+        real:'assets/img/padharo-house-jharokha-lounge-fort-view.jpg',
+        bg:'#2a1e16'
+      },
+      {
+        time:'8:30 AM', place:'50 m Walk Opposite',
+        title:'Quiet morning walk to Amer Fort',
+        desc:'Step out the door and stroll hand-in-hand up the sandstone ramp before the tour coaches arrive. You get the palace courtyards and soft morning light almost to yourselves.',
+        story:'assets/story/day-02-amer-walk.jpg',
+        real:'assets/places/amer-fort.jpg',
+        bg:'#271f17'
+      },
+      {
+        time:'5:00 PM', place:'The Hanging Jhula Lounge',
+        title:'Golden hour on the carved swing',
+        desc:'Unwind together on the brass-chained wooden jhula as warm amber sunbeams pour through the carved jali screens and turn the Aravalli hills to pure gold.',
+        story:'assets/story/day-03-jhula-golden.jpg',
+        real:'assets/img/padharo-house-heritage-lounge-jhula.jpg',
+        bg:'#2c1a12'
+      },
+      {
+        time:'8:00 PM', place:'Double-Height Skylight',
+        title:'Candlelit dinner & floodlit fort view',
+        desc:'Toast to a slow day beneath the glowing brass chandelier and glass skylight, while Amer Fort shines like a golden crown right outside your arched window.',
+        story:'assets/story/day-04-night-dinner.jpg',
+        real:'assets/img/padharo-house-heritage-dining-skylight.jpg',
+        bg:'#121420'
+      }
+    ];
+
+    let idx = 0, mode = 'story', playing = true, tick = 0;
+    const DUR = 6500, STEP = 100;
+    const img = document.getElementById('sImg');
+    const prog = document.getElementById('progFill');
+    const strip = document.getElementById('chStrip');
+
+    function renderStrip(){
+      strip.innerHTML = CHAPTERS.map((c, i) => `
+        <button type="button" data-i="${i}" class="ch-btn ${i===idx?'on':''} text-left rounded-xl p-3.5 border border-white/15 bg-white/5 hover:border-gold/60">
+          <div class="text-[11px] font-semibold tracking-wider text-gold">${c.time}</div>
+          <div class="font-serif text-sm sm:text-base mt-0.5 leading-snug">${c.title}</div>
+        </button>`).join('');
+      strip.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { idx = +b.dataset.i; tick = 0; paint(); }));
+    }
+
+    function paint(){
+      const c = CHAPTERS[idx];
+      document.body.style.backgroundColor = c.bg;
+      img.style.opacity = '0.25';
+      setTimeout(() => {
+        img.src = mode === 'real' ? c.real : c.story;
+        img.alt = c.title;
+        img.style.opacity = '1';
+      }, 180);
+      document.getElementById('sTime').textContent = c.time;
+      document.getElementById('sPlace').textContent = c.place;
+      document.getElementById('sTitle').textContent = c.title;
+      document.getElementById('sDesc').textContent = c.desc;
+      document.getElementById('viewStory').classList.toggle('on', mode === 'story');
+      document.getElementById('viewReal').classList.toggle('on', mode === 'real');
+      renderStrip();
+    }
+
+    document.getElementById('viewStory').addEventListener('click', () => { mode = 'story'; paint(); });
+    document.getElementById('viewReal').addEventListener('click', () => { mode = 'real'; paint(); });
+    document.getElementById('prevCh').addEventListener('click', () => { idx = (idx - 1 + CHAPTERS.length) % CHAPTERS.length; tick = 0; paint(); });
+    document.getElementById('nextCh').addEventListener('click', () => { idx = (idx + 1) % CHAPTERS.length; tick = 0; paint(); });
+    document.getElementById('playBtn').addEventListener('click', () => {
+      playing = !playing;
+      document.getElementById('playTxt').textContent = playing ? 'Pause' : 'Play';
+      const ico = document.getElementById('playIco');
+      ico.setAttribute('data-lucide', playing ? 'pause' : 'play');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { idx = (idx + 1) % CHAPTERS.length; tick = 0; paint(); }
+      if (e.key === 'ArrowLeft')  { idx = (idx - 1 + CHAPTERS.length) % CHAPTERS.length; tick = 0; paint(); }
+    });
+
+    setInterval(() => {
+      if (!playing) return;
+      tick += STEP;
+      prog.style.width = Math.min(100, (tick / DUR) * 100) + '%';
+      if (tick >= DUR) {
+        tick = 0;
+        idx = (idx + 1) % CHAPTERS.length;
+        paint();
+      }
+    }, STEP);
+
+    paint();
+    if (window.lucide) try { lucide.createIcons(); } catch(e){}
+  </script>
+</body>
+</html>
