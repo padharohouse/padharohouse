@@ -1467,8 +1467,17 @@ function paintSite(){
   $('sCloudName').value = SITE.cloudinaryCloudName || '';
   $('sCloudPreset').value = SITE.cloudinaryUploadPreset || '';
   PHUpload.setConfig({ cloudName: SITE.cloudinaryCloudName, uploadPreset: SITE.cloudinaryUploadPreset });
-  HERO_PHOTOS = Array.isArray(SITE.heroPhotos) ? SITE.heroPhotos.slice()
-    : (Array.isArray(SITE.sliderImages) ? SITE.sliderImages.map(u => ({ url:u, alt:'' })) : []);
+  HERO_PHOTOS = Array.isArray(SITE.heroPhotos) && SITE.heroPhotos.length
+    ? SITE.heroPhotos.map(p => ({ ...p }))
+    : (Array.isArray(SITE.sliderImages) && SITE.sliderImages.length
+        ? SITE.sliderImages.map(u => ({ url:u, alt:'', caption:'', active:true }))
+        : [
+            { url:'assets/img/padharo-house-amer-fort-view-swing.jpg', caption:'Golden-hour Amer Fort view from our carved swing', alt:'Amer Fort view from the carved hanging wooden swing at Padharo House, Amer, Jaipur', active:true },
+            { url:'assets/img/padharo-house-jharokha-lounge-fort-view.jpg', caption:'Jharokha lounge overlooking the Aravalli hills', alt:'Jharokha heritage lounge with panoramic Amer Fort hill view at Padharo House, Jaipur', active:true },
+            { url:'assets/img/padharo-house-amber-suite-arched-bedroom.jpg', caption:'The Amber Suite · Heritage king bedroom', alt:'The Amber Suite four-poster king bedroom with arched doors and cove lighting at Padharo House', active:true },
+            { url:'assets/img/padharo-house-heritage-dining-skylight.jpg', caption:'Double-height dining & glass skylight', alt:'Double-height heritage dining nook with glass skylight and chandelier at Padharo House, Amer', active:true },
+            { url:'assets/img/padharo-house-heritage-lounge-jhula.jpg', caption:'Private heritage lounge with antique jali & jhula', alt:'Private Rajasthani heritage lounge with arched windows, carpet and wooden swing at Padharo House', active:true }
+          ]);
   REELS = Array.isArray(SITE.reels) ? SITE.reels.slice() : [];
   HERO_VIDEO = SITE.heroVideoUrl || '';
   HERO_MODE = SITE.heroMode || 'photos';
@@ -1620,26 +1629,45 @@ function paintHeroMedia(){
   // photos
   $('heroPhotoEmpty').hidden = HERO_PHOTOS.length > 0;
   $('heroPhotoList').innerHTML = HERO_PHOTOS.map((p, i) => `
-    <div class="mm-row">
-      <img src="${esc(p.url)}" alt="" loading="lazy" />
-      <div class="mm-grow">
+    <div class="mm-row" style="align-items:flex-start;flex-wrap:wrap;gap:.65rem">
+      <div class="relative shrink-0">
+        <img src="${esc(p.url)}" alt="" loading="lazy" />
+        <span style="position:absolute;top:4px;left:4px;background:rgba(43,38,32,.85);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px">#${i+1}</span>
+      </div>
+      <div class="mm-grow space-y-1.5" style="min-width:220px">
+        <input class="inp text-xs" data-cap="${i}" placeholder="Caption pill — e.g. Golden-hour Amer Fort view" value="${esc(p.caption || '')}" />
         <input class="inp text-xs" data-alt="${i}" placeholder="SEO alt text — e.g. Amer Fort from the suite window" value="${esc(p.alt || '')}" />
-        <div class="text-[10px] text-muted mt-1 break-all">${esc(p.url)}</div>
+        <input class="inp text-[11px] font-mono" data-hurl="${i}" placeholder="Image URL or assets/img/..." value="${esc(p.url || '')}" />
+        <div class="text-[10px]">${p.active === false ? '<span class="bdg bdg-gray">hidden</span>' : (i === 0 ? '<span class="bdg bdg-green">shows first</span>' : '<span class="bdg bdg-green">live</span>')}</div>
       </div>
       <div class="mm-btns">
-        <button class="btn btn-g" data-up="${i}" ${i===0?'disabled':''} title="Move up"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
-        <button class="btn btn-g" data-down="${i}" ${i===HERO_PHOTOS.length-1?'disabled':''} title="Move down"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
-        <button class="btn btn-d" data-del="${i}" title="Remove"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        <button class="btn btn-g" type="button" data-top="${i}" ${i===0?'disabled':''} title="Make #1 (show first)">#1</button>
+        <button class="btn btn-g" type="button" data-up="${i}" ${i===0?'disabled':''} title="Move up"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+        <button class="btn btn-g" type="button" data-down="${i}" ${i===HERO_PHOTOS.length-1?'disabled':''} title="Move down"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+        <button class="btn btn-g" type="button" data-htog2="${i}" title="Hide / Unhide"><i data-lucide="${p.active === false ? 'eye' : 'eye-off'}" class="w-4 h-4"></i></button>
+        <button class="btn btn-d" type="button" data-del="${i}" title="Remove"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
       </div>
     </div>`).join('');
+  $('heroPhotoList').querySelectorAll('[data-cap]').forEach(inp => inp.addEventListener('input', e => {
+    HERO_PHOTOS[+e.target.dataset.cap].caption = e.target.value;
+  }));
   $('heroPhotoList').querySelectorAll('[data-alt]').forEach(inp => inp.addEventListener('input', e => {
     HERO_PHOTOS[+e.target.dataset.alt].alt = e.target.value;
+  }));
+  $('heroPhotoList').querySelectorAll('[data-hurl]').forEach(inp => inp.addEventListener('input', e => {
+    HERO_PHOTOS[+e.target.dataset.hurl].url = e.target.value;
+  }));
+  $('heroPhotoList').querySelectorAll('[data-top]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.top; const [item] = HERO_PHOTOS.splice(i, 1); HERO_PHOTOS.unshift(item); paintHeroMedia();
   }));
   $('heroPhotoList').querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => {
     const i = +b.dataset.up; [HERO_PHOTOS[i-1], HERO_PHOTOS[i]] = [HERO_PHOTOS[i], HERO_PHOTOS[i-1]]; paintHeroMedia();
   }));
   $('heroPhotoList').querySelectorAll('[data-down]').forEach(b => b.addEventListener('click', () => {
     const i = +b.dataset.down; [HERO_PHOTOS[i+1], HERO_PHOTOS[i]] = [HERO_PHOTOS[i], HERO_PHOTOS[i+1]]; paintHeroMedia();
+  }));
+  $('heroPhotoList').querySelectorAll('[data-htog2]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.htog2; HERO_PHOTOS[i].active = HERO_PHOTOS[i].active === false; paintHeroMedia();
   }));
   $('heroPhotoList').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
     HERO_PHOTOS.splice(+b.dataset.del, 1); paintHeroMedia();
@@ -1757,8 +1785,8 @@ $('saveSite').addEventListener('click', async () => {
       headline: $('sHeadline').value.trim(),
       tagline: $('sTagline').value.trim(),
       intro: $('sIntro').value.trim(),
-      heroPhotos: HERO_PHOTOS,
-      sliderImages: HERO_PHOTOS.map(p => p.url),     // kept for older cached pages
+      heroPhotos: HERO_PHOTOS.filter(p => p && p.url && p.url.trim()),
+      sliderImages: HERO_PHOTOS.filter(p => p && p.url && p.url.trim() && p.active !== false).map(p => p.url.trim()),     // kept for older cached pages
       heroVideoUrl: HERO_VIDEO,
       heroMode: HERO_MODE,
       reels: REELS,

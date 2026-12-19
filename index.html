@@ -1028,9 +1028,10 @@
       if (Array.isArray(SITE.sliderImages) && SITE.sliderImages.length) {
         const box = document.getElementById('heroSlides');
         if (box) {
-          const photos = Array.isArray(SITE.heroPhotos) && SITE.heroPhotos.length
+          const photos = (Array.isArray(SITE.heroPhotos) && SITE.heroPhotos.length
             ? SITE.heroPhotos
-            : SITE.sliderImages.map(u => ({ url:u, alt:'' }));
+            : SITE.sliderImages.map(u => ({ url:u, alt:'', caption:'' }))
+          ).filter(p => p && p.url && p.active !== false);
           const mode = SITE.heroMode || 'photos';
           const vid = SITE.heroVideoUrl || '';
           let html = '';
@@ -1043,7 +1044,8 @@
             html += photos.map((p, i) =>
               '<img class="slide' + (i === 0 && !(vid && mode === 'hybrid') ? ' active' : '') +
               '" src="' + String(p.url).replace(/"/g,'&quot;') +
-              '" alt="' + String(p.alt || 'Padharo House, Amer').replace(/"/g,'&quot;') + '" />').join('');
+              '" data-caption="' + esc(p.caption || p.alt || '') +
+              '" alt="' + esc(p.alt || 'Padharo House, Amer') + '" />').join('');
           }
           box.innerHTML = html;
           document.dispatchEvent(new CustomEvent('ph:slides'));
