@@ -631,6 +631,22 @@
     </div>
   </section>
 
+  <!-- reels showcase -->
+  <section id="reels" class="py-20 md:py-28 bg-ink text-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-5">
+      <div class="flex items-start sm:items-end justify-between gap-5 mb-9 reveal flex-wrap">
+        <div>
+          <div class="eyebrow mb-3">Watch Our Heritage Journey</div>
+          <h2 class="font-serif text-3xl md:text-4xl"><span class="h-line">See Padharo House in motion</span></h2>
+        </div>
+        <a data-insta href="https://www.instagram.com/padharo_house" target="_blank" rel="noopener"
+           class="btn btn-ghost text-xs sm:text-sm mt-2 sm:mt-0"><svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> @padharo_house</a>
+      </div>
+      <div class="reels-rail reveal" id="reelsRail"></div>
+      <p class="text-center text-xs text-white/50 mt-6 sm:hidden">Swipe to see more →</p>
+    </div>
+  </section>
+
   <!-- meet your host -->
   <section id="host" class="py-20 md:py-28 bg-white">
     <div class="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-10 lg:gap-14 items-center">
@@ -662,22 +678,6 @@
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- reels showcase -->
-  <section id="reels" class="py-20 md:py-28 bg-ink text-white overflow-hidden">
-    <div class="max-w-7xl mx-auto px-5">
-      <div class="flex items-end justify-between gap-4 mb-10 reveal flex-wrap">
-        <div>
-          <div class="eyebrow mb-3">Watch Our Heritage Journey</div>
-          <h2 class="font-serif text-3xl md:text-4xl"><span class="h-line">See Padharo House in motion</span></h2>
-        </div>
-        <a data-insta href="https://www.instagram.com/padharo_house" target="_blank" rel="noopener"
-           class="btn btn-ghost text-sm"><svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> @padharo_house</a>
-      </div>
-      <div class="reels-rail reveal" id="reelsRail"></div>
-      <p class="text-center text-xs text-white/50 mt-6 sm:hidden">Swipe to see more →</p>
     </div>
   </section>
 
@@ -841,7 +841,7 @@
 
   <!-- reel player modal (keeps horizontal rail smooth, avoids cramped iframes) -->
   <div id="reelModal" class="fixed inset-0 z-[130] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="relative w-full max-w-[380px] bg-ink rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+    <div class="relative w-[min(92vw,380px)] max-h-[88svh] flex flex-col bg-ink rounded-2xl overflow-hidden shadow-2xl border border-white/10">
       <button id="reelModalClose" aria-label="Close reel" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/65 text-white grid place-items-center hover:bg-black">✕</button>
       <div id="reelModalBody" class="aspect-[9/16] bg-black flex items-center justify-center"></div>
       <div id="reelModalFoot" class="p-3 bg-ink flex items-center justify-between gap-2 text-xs text-white/80">
