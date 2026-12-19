@@ -523,6 +523,19 @@
             </div>
           </div>
 
+          <!-- AMER HERITAGE CIRCLE -->
+          <div class="card p-6 lg:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-serif text-xl mb-1">The Amer Heritage Circle</h3>
+                <p class="text-xs text-muted">Add, edit, reorder, hide or remove nearby heritage places — every card, photo and SEO alt text updates live on the homepage and in Google structured data.</p>
+              </div>
+              <button class="btn btn-g" id="hcAdd" type="button"><i data-lucide="plus" class="w-4 h-4"></i> Add place</button>
+            </div>
+            <div id="hcList" class="space-y-3"></div>
+            <p class="text-[11px] text-muted mt-2" id="hcEmpty" hidden>No places configured yet — click "Add place" or Save to keep the 6 default Amer landmarks.</p>
+          </div>
+
           <div class="space-y-5">
             <div class="card p-6">
               <h3 class="font-serif text-xl mb-1">Contact &amp; links</h3>
@@ -1316,7 +1329,21 @@ const SITE_DEFAULTS = {
   headline: 'A New Beginning, A Dream Come True.',
   tagline: 'Introducing Padharo House — Where Heritage Meets Hospitality',
   intro: 'My very first Airbnb venture, nestled in the heritage charm of Jaipur, right opposite the magnificent Amer Fort — an exclusive, private heritage stay with panoramic Jaigarh Fort ramparts.',
-  sliderImages: ['assets/img/p2.jpg','assets/img/p8.jpg','assets/img/p3.jpg','assets/img/p9.jpg','assets/img/p6.jpg'],
+  sliderImages: [
+    'assets/img/padharo-house-amer-fort-view-swing.jpg',
+    'assets/img/padharo-house-jharokha-lounge-fort-view.jpg',
+    'assets/img/padharo-house-amber-suite-arched-bedroom.jpg',
+    'assets/img/padharo-house-heritage-dining-skylight.jpg',
+    'assets/img/padharo-house-heritage-lounge-jhula.jpg'
+  ],
+  heritagePlaces: [
+    { title:'Amer Fort', distance:'50 m walk · right opposite', icon:'footprints', image:'assets/places/amer-fort.jpg', url:'amer-fort.html', desc:'The UNESCO-listed hill fort across the lane — be at the gate before the crowds.', alt:'Amer Fort reflected in Maota Lake, 50m from Padharo House, Jaipur', active:true },
+    { title:'Jaigarh Fort', distance:'Direct panoramic view', icon:'mountain', image:'assets/places/jaigarh-fort.jpg', url:'jaigarh-fort.html', desc:'The ramparts that fill your window, and the great Jaivana cannon they guard.', alt:'Jaigarh Fort courtyard and sandstone ramparts above Amer, Jaipur', active:true },
+    { title:'Panna Meena ka Kund', distance:'Within 4 km', icon:'waves', image:'assets/places/panna-meena-ka-kund.jpg', url:'panna-meena-ka-kund.html', desc:'Amer\'s iconic stepwell — eight storeys of criss-crossing stairs.', alt:'Panna Meena ka Kund symmetrical stepwell near Amer Fort, Jaipur', active:true },
+    { title:'Jagat Shiromani Temple', distance:'Within 4 km', icon:'landmark', image:'assets/places/jagat-shiromani.jpg', url:'jagat-shiromani.html', desc:'A queen\'s memorial to her son, and the finest carving in the valley.', alt:'Jagat Shiromani Temple carved stone torana gateway in Amer, Jaipur', active:true },
+    { title:'Sagar Lake', distance:'Within 4 km', icon:'droplets', image:'assets/places/sagar-lake.jpg', url:'sagar-lake.html', desc:'The old reservoir behind the fort — silent, and almost nobody goes.', alt:'Sagar Lake historic reservoir nestled in Aravalli hills behind Amer Fort', active:true },
+    { title:'Maota Lake & Kesar Kyari', distance:'200 m walk', icon:'sparkles', image:'assets/places/maota-lake.jpg', url:'amer-fort.html', desc:'The star-shaped saffron garden island floating right beneath Amer Fort\'s ramparts.', alt:'Maota Lake and Kesar Kyari Bagh saffron garden beneath Amer Fort, Jaipur', active:true }
+  ],
   whatsappNumber: '919461884005',
   displayPhone: '+91 94618 84005',
   email: 'padharohouse@gmail.com',
@@ -1343,7 +1370,11 @@ function paintSite(){
   REELS = Array.isArray(SITE.reels) ? SITE.reels.slice() : [];
   HERO_VIDEO = SITE.heroVideoUrl || '';
   HERO_MODE = SITE.heroMode || 'photos';
+  HERITAGE = Array.isArray(SITE.heritagePlaces) && SITE.heritagePlaces.length
+    ? SITE.heritagePlaces.map(p => ({ ...p }))
+    : SITE_DEFAULTS.heritagePlaces.map(p => ({ ...p }));
   paintHeroMedia();
+  paintHeritage();
   $('sWa').value = v('whatsappNumber');
   $('sPhone').value = v('displayPhone');
   $('sEmail').value = v('email');
@@ -1359,7 +1390,60 @@ function paintSite(){
 }
 
 /* ---------- hero photos / video / reels managers ---------- */
-let HERO_PHOTOS = [], REELS = [], HERO_VIDEO = '', HERO_MODE = 'photos';
+let HERO_PHOTOS = [], REELS = [], HERO_VIDEO = '', HERO_MODE = 'photos', HERITAGE = [];
+
+function paintHeritage(){
+  const box = $('hcList'); if (!box) return;
+  $('hcEmpty').hidden = HERITAGE.length > 0;
+  box.innerHTML = HERITAGE.map((p, i) => `
+    <div class="mm-row" style="align-items:flex-start;flex-wrap:wrap;gap:.75rem">
+      <img src="${esc(p.image || 'assets/places/amer-fort.jpg')}" alt="" style="width:92px;height:62px;object-fit:cover;border-radius:.45rem" loading="lazy" />
+      <div class="mm-grow grid sm:grid-cols-2 gap-2" style="min-width:260px">
+        <input class="inp text-xs" data-hc="title" data-i="${i}" placeholder="Place name *" value="${esc(p.title || '')}" />
+        <input class="inp text-xs" data-hc="distance" data-i="${i}" placeholder="Distance chip (e.g. 50 m walk)" value="${esc(p.distance || '')}" />
+        <input class="inp text-xs sm:col-span-2" data-hc="desc" data-i="${i}" placeholder="Short description (shown on card)" value="${esc(p.desc || '')}" />
+        <input class="inp text-xs" data-hc="image" data-i="${i}" placeholder="Image URL or assets/places/..." value="${esc(p.image || '')}" />
+        <input class="inp text-xs" data-hc="url" data-i="${i}" placeholder="Guide URL (e.g. amer-fort.html)" value="${esc(p.url || '')}" />
+        <input class="inp text-xs sm:col-span-2" data-hc="alt" data-i="${i}" placeholder="SEO alt text (e.g. Amer Fort near Padharo House, Jaipur)" value="${esc(p.alt || '')}" />
+        <div class="sm:col-span-2 flex items-center gap-2">
+          <div data-hc-drop="${i}" class="flex-1"></div>
+          <span class="text-[10px] text-muted">${p.active === false ? '<span class="bdg bdg-gray">hidden</span>' : '<span class="bdg bdg-green">live</span>'}</span>
+        </div>
+      </div>
+      <div class="mm-btns">
+        <button class="btn btn-g" type="button" data-hup="${i}" ${i===0?'disabled':''} title="Move up"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+        <button class="btn btn-g" type="button" data-hdown="${i}" ${i===HERITAGE.length-1?'disabled':''} title="Move down"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+        <button class="btn btn-g" type="button" data-htog="${i}" title="Show / hide"><i data-lucide="${p.active === false ? 'eye' : 'eye-off'}" class="w-4 h-4"></i></button>
+        <button class="btn btn-d" type="button" data-hdel="${i}" title="Remove"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('[data-hc]').forEach(inp => inp.addEventListener('input', e => {
+    HERITAGE[+e.target.dataset.i][e.target.dataset.hc] = e.target.value;
+  }));
+  box.querySelectorAll('[data-hup]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.hup; [HERITAGE[i-1], HERITAGE[i]] = [HERITAGE[i], HERITAGE[i-1]]; paintHeritage();
+  }));
+  box.querySelectorAll('[data-hdown]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.hdown; [HERITAGE[i+1], HERITAGE[i]] = [HERITAGE[i], HERITAGE[i+1]]; paintHeritage();
+  }));
+  box.querySelectorAll('[data-htog]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.htog; HERITAGE[i].active = HERITAGE[i].active === false; paintHeritage();
+  }));
+  box.querySelectorAll('[data-hdel]').forEach(b => b.addEventListener('click', () => {
+    HERITAGE.splice(+b.dataset.hdel, 1); paintHeritage();
+  }));
+  box.querySelectorAll('[data-hc-drop]').forEach(el => {
+    const i = +el.dataset.hcDrop;
+    PHUpload.mount(el, { spec:'heroPhoto', allowUrl:false, onDone: url => {
+      HERITAGE[i].image = url; paintHeritage(); toast('Place photo uploaded — press Save site settings');
+    }});
+  });
+  icons();
+}
+$('hcAdd').addEventListener('click', () => {
+  HERITAGE.push({ title:'', distance:'Within 4 km', icon:'map-pin', image:'', url:'', desc:'', alt:'', active:true });
+  paintHeritage(); toast('New place added — fill details & press Save site settings');
+});
 
 function paintHeroMedia(){
   // mode
@@ -1510,6 +1594,16 @@ $('saveSite').addEventListener('click', async () => {
       heroVideoUrl: HERO_VIDEO,
       heroMode: HERO_MODE,
       reels: REELS,
+      heritagePlaces: HERITAGE.filter(p => p && p.title && p.title.trim()).map(p => ({
+        title: p.title.trim(),
+        distance: (p.distance || 'Within 4 km').trim(),
+        icon: p.icon || 'map-pin',
+        image: (p.image || '').trim(),
+        url: (p.url || '').trim(),
+        desc: (p.desc || '').trim(),
+        alt: (p.alt || (p.title.trim() + ' near Padharo House, Amer, Jaipur')).trim(),
+        active: p.active !== false
+      })),
       cloudinaryCloudName: $('sCloudName').value.trim(),
       cloudinaryUploadPreset: $('sCloudPreset').value.trim(),
       whatsappNumber: $('sWa').value.replace(/\D/g,''),

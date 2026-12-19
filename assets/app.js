@@ -228,7 +228,9 @@
 })();
 
 /* ===========================================================
-   HERO SLIDER (home) — autoplay cross-fade + arrows + dots
+   HERO SLIDER (home) — autoplay cross-fade + Ken Burns + progress bar
+   + floating caption + touch swipe. Paced at 4.5s so visitors see
+   multiple real angles within the first 10 seconds.
    Re-initialises on the 'ph:slides' event, which index.html fires after
    replacing the slide images from admin site settings.
    =========================================================== */
@@ -237,12 +239,22 @@
   const hero = document.querySelector('.hero');
   if (!hero) return;
   const dotsBox = document.querySelector('.hero-dots');
-  const DUR = 5500;
-  let slides = [], dots = [], i = 0, timer = null;
+  const capText = document.getElementById('heroCaptionText');
+  const DUR = 4500;
+  hero.style.setProperty('--slide-dur', (DUR / 1000) + 's');
+  let slides = [], dots = [], i = 0, timer = null, touchX = 0;
 
   function render() {
     slides.forEach((s, n) => s.classList.toggle('active', n === i));
-    dots.forEach((d, n) => d.classList.toggle('active', n === i));
+    dots.forEach((d, n) => {
+      const on = n === i;
+      d.classList.remove('active');
+      if (on) { void d.offsetWidth; d.classList.add('active'); }
+    });
+    if (capText && slides[i]) {
+      const txt = slides[i].getAttribute('data-caption') || slides[i].getAttribute('alt') || '';
+      capText.textContent = txt;
+    }
   }
   function go(n, user) {
     if (slides.length < 2) return;
@@ -262,7 +274,10 @@
     i = 0;
     if (dotsBox) dotsBox.innerHTML = '';
     dots = [];
-    if (slides.length < 2) { if (slides[0]) slides[0].classList.add('active'); return; }
+    if (slides.length < 2) {
+      if (slides[0]) { slides[0].classList.add('active'); render(); }
+      return;
+    }
     dots = slides.map((_, idx) => {
       const b = document.createElement('button');
       b.setAttribute('aria-label', 'Go to slide ' + (idx + 1));
@@ -281,6 +296,11 @@
   if (prev) prev.addEventListener('click', () => go(i - 1, true));
   hero.addEventListener('mouseenter', () => clearInterval(timer));
   hero.addEventListener('mouseleave', restart);
+  hero.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+  hero.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - touchX;
+    if (Math.abs(dx) > 45) go(dx < 0 ? i + 1 : i - 1, true);
+  }, { passive: true });
   document.addEventListener('ph:slides', init);
 
   init();

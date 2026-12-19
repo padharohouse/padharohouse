@@ -45,16 +45,23 @@ h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
 .hero img.bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
 .hero .scrim{position:absolute; inset:0; z-index:10; background:linear-gradient(90deg, rgba(18,11,7,.82) 0%, rgba(18,11,7,.46) 55%, rgba(18,11,7,.22) 100%), linear-gradient(180deg, rgba(18,11,7,.55) 0%, rgba(43,30,20,.28) 42%, rgba(18,11,7,.86) 100%);}
 
-/* hero slider */
+/* hero slider — cinematic Ken Burns + progress bar + floating caption */
 .hero .hero-slides{position:absolute; inset:0; z-index:0;}
-.hero .slide{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1.1s ease; will-change:opacity;}
-.hero .slide.active{opacity:1;}
+.hero .slide{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.0); transition:opacity 1.1s ease; will-change:opacity,transform;}
+.hero .slide.active{opacity:1; animation:heroKenBurns 6s ease-out forwards;}
+@keyframes heroKenBurns{from{transform:scale(1.0)}to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){ .hero .slide.active{animation:none;} }
 .hero-arrow{position:absolute; top:50%; transform:translateY(-50%); z-index:20; width:46px; height:46px; border-radius:9999px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.45); color:#fff; font-size:1.6rem; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(4px); transition:.2s;}
 .hero-arrow:hover{background:rgba(255,255,255,.3);}
 .hero-arrow.prev{left:18px;} .hero-arrow.next{right:18px;}
-.hero-dots{position:absolute; bottom:26px; left:50%; transform:translateX(-50%); z-index:20; display:flex; gap:10px;}
-.hero-dots button{width:10px; height:10px; border-radius:9999px; background:rgba(255,255,255,.5); border:0; padding:0; cursor:pointer; transition:.25s;}
-.hero-dots button.active{background:#fff; width:26px;}
+.hero-dots{position:absolute; bottom:26px; left:50%; transform:translateX(-50%); z-index:20; display:flex; gap:10px; align-items:center;}
+.hero-dots button{position:relative; width:10px; height:10px; border-radius:9999px; background:rgba(255,255,255,.45); border:0; padding:0; cursor:pointer; overflow:hidden; transition:width .3s ease, background .3s ease;}
+.hero-dots button.active{background:rgba(255,255,255,.35); width:36px;}
+.hero-dots button.active::after{content:''; position:absolute; inset:0; background:linear-gradient(90deg,#fff,var(--gold)); transform-origin:left; animation:dotProgress var(--slide-dur,4.5s) linear forwards;}
+@keyframes dotProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hero-caption{position:absolute; bottom:24px; right:24px; z-index:20; display:flex; align-items:center; gap:.5rem; padding:.45rem .85rem; border-radius:9999px; background:rgba(18,11,7,.52); border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(8px); color:#fff; font-size:.78rem; letter-spacing:.02em; transition:opacity .35s ease;}
+.hero-caption-dot{width:6px; height:6px; border-radius:9999px; background:var(--gold); flex:none;}
+@media (max-width:768px){ .hero-caption{display:none;} }
 @media (max-width:640px){ .hero-arrow{display:none;} }
 
 /* image hover zoom */
