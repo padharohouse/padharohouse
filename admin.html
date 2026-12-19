@@ -516,7 +516,13 @@
                 <p class="text-[11px] text-muted">Fill the caption and CTA before adding, and they attach to the new reel.</p>
               </div>
               <div>
-                <div class="text-sm font-semibold mb-2">Showcase order</div>
+                <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                  <div class="text-sm font-semibold">Showcase order</div>
+                  <select class="inp text-xs py-1 px-2 w-auto" id="reelOrderSel" title="Choose how reels appear on the website">
+                    <option value="recent">Recent first (auto newest)</option>
+                    <option value="manual">Admin manual order (↑/↓)</option>
+                  </select>
+                </div>
                 <div id="reelList" class="space-y-2"></div>
                 <p class="text-[11px] text-muted mt-2" id="reelEmpty" hidden>No reels added yet.</p>
               </div>
@@ -1479,6 +1485,7 @@ function paintSite(){
             { url:'assets/img/padharo-house-heritage-lounge-jhula.jpg', caption:'Private heritage lounge with antique jali & jhula', alt:'Private Rajasthani heritage lounge with arched windows, carpet and wooden swing at Padharo House', active:true }
           ]);
   REELS = Array.isArray(SITE.reels) ? SITE.reels.slice() : [];
+  if ($('reelOrderSel')) $('reelOrderSel').value = SITE.reelsOrder || 'recent';
   HERO_VIDEO = SITE.heroVideoUrl || '';
   HERO_MODE = SITE.heroMode || 'photos';
   HERITAGE = Array.isArray(SITE.heritagePlaces) && SITE.heritagePlaces.length
@@ -1711,7 +1718,7 @@ function paintHeroMedia(){
 function newReelMeta(){
   const caption = $('reelCaption').value.trim(), cta = $('reelCta').value.trim();
   $('reelCaption').value = ''; $('reelCta').value = '';
-  return { caption, cta, active: true };
+  return { caption, cta, active: true, addedAt: Date.now() };
 }
 $('heroModeSeg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1790,6 +1797,7 @@ $('saveSite').addEventListener('click', async () => {
       heroVideoUrl: HERO_VIDEO,
       heroMode: HERO_MODE,
       reels: REELS,
+      reelsOrder: $('reelOrderSel') ? $('reelOrderSel').value : 'recent',
       heritagePlaces: HERITAGE.filter(p => p && p.title && p.title.trim()).map(p => ({
         title: p.title.trim(),
         distance: (p.distance || 'Within 4 km').trim(),
