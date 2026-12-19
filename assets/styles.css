@@ -318,3 +318,104 @@ h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
 .rcard-tag{position:absolute;top:.8rem;left:.8rem;z-index:3;display:inline-flex;align-items:center;gap:.3rem;
   background:rgba(20,12,8,.62);backdrop-filter:blur(5px);color:#efd9a8;font-size:.64rem;font-weight:700;
   letter-spacing:.1em;text-transform:uppercase;padding:.3rem .6rem;border-radius:999px;}
+
+/* ===========================================================
+   RAJASTHANI ARCHITECTURAL THEME — unique heritage motif per section
+   Inspired by Padharo House's real jali screens, Mughal arches,
+   block-print wallpaper, skylight geometry & Panna Meena stepwell.
+   =========================================================== */
+@keyframes mandalaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes mandalaSpinRev{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@keyframes lanternBreathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.9;transform:scale(1.06)}}
+
+.raja-sec{position:relative;overflow:hidden;}
+.raja-sec > .max-w-7xl,
+.raja-sec > .max-w-6xl,
+.raja-sec > .max-w-3xl,
+.raja-sec > .max-w-2xl{position:relative;z-index:2;}
+
+/* 1. The Space (#suite) — serene rotating mandala corner medallions */
+.raja-suite::before,.raja-suite::after{
+  content:'';position:absolute;pointer-events:none;z-index:0;
+  width:clamp(260px,34vw,460px);height:clamp(260px,34vw,460px);
+  background:url('mandala.png') center/contain no-repeat;opacity:.085;
+}
+.raja-suite::before{top:-110px;right:-110px;animation:mandalaSpin 120s linear infinite;}
+.raja-suite::after{bottom:-140px;left:-140px;animation:mandalaSpinRev 150s linear infinite;opacity:.065;}
+
+/* 2. Photo Gallery (#gallery) — warm dark-gold jali lattice + lantern glow */
+.raja-jali{
+  background-color:#231d18;
+  background-image:
+    radial-gradient(680px 420px at 18% 22%, rgba(192,146,59,.14), transparent 70%),
+    radial-gradient(620px 380px at 86% 78%, rgba(160,71,42,.18), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z' fill='none' stroke='%23C0923B' stroke-width='0.7' opacity='0.14'/%3E%3Ccircle cx='32' cy='32' r='8' fill='none' stroke='%23C0923B' stroke-width='0.7' opacity='0.14'/%3E%3Cpath d='M32 0 L32 16 M32 48 L32 64 M0 32 L16 32 M48 32 L64 32' stroke='%23C0923B' stroke-width='0.5' opacity='0.1'/%3E%3C/svg%3E");
+}
+
+/* 3. Location (#location) — subtle stepwell diamond sandstone pattern */
+.raja-stepwell{
+  background-color:var(--cream);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='44' viewBox='0 0 72 44'%3E%3Cpath d='M0 44 L36 8 L72 44' fill='none' stroke='%23A0472A' stroke-width='0.7' opacity='0.08'/%3E%3Cpath d='M0 22 L18 4 L36 22 L54 4 L72 22' fill='none' stroke='%23C0923B' stroke-width='0.6' opacity='0.09'/%3E%3C/svg%3E");
+}
+
+/* 4. Amer Heritage Circle (#heritage) — centered royal compass mandala */
+.raja-heritage::before{
+  content:'';position:absolute;top:-150px;left:50%;transform:translateX(-50%);
+  width:clamp(340px,46vw,620px);height:clamp(340px,46vw,620px);
+  background:url('mandala.png') center/contain no-repeat;
+  opacity:.085;pointer-events:none;z-index:0;
+  animation:mandalaSpin 160s linear infinite;
+}
+.raja-heritage{
+  background-image:radial-gradient(800px 420px at 50% 0%, rgba(192,146,59,.09), transparent 65%);
+}
+
+/* 5. Instagram Reels (#reels) — twilight Aravalli glow + subtle jali */
+.raja-reels{
+  background-color:#221c17;
+  background-image:
+    radial-gradient(700px 420px at 50% 10%, rgba(192,146,59,.14), transparent 72%),
+    radial-gradient(580px 380px at 90% 90%, rgba(160,71,42,.20), transparent 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 6 C38 6 44 16 44 28 C44 40 38 50 28 50 C18 50 12 40 12 28 C12 16 18 6 28 6 Z' fill='none' stroke='%23C0923B' stroke-width='0.6' opacity='0.11'/%3E%3C/svg%3E");
+}
+.raja-reels::after{
+  content:'';position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;
+  border-radius:999px;background:radial-gradient(circle,rgba(192,146,59,.18),transparent 68%);
+  pointer-events:none;z-index:0;animation:lanternBreathe 8s ease-in-out infinite;
+}
+
+/* 6. Your Host (#host) — warm Rajasthani block-print paper motif */
+.raja-blockprint{
+  background-color:#fff;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Ccircle cx='44' cy='44' r='3' fill='%23A0472A' opacity='0.08'/%3E%3Ccircle cx='44' cy='31' r='4' fill='none' stroke='%23C0923B' stroke-width='0.8' opacity='0.11'/%3E%3Ccircle cx='44' cy='57' r='4' fill='none' stroke='%23C0923B' stroke-width='0.8' opacity='0.11'/%3E%3Ccircle cx='31' cy='44' r='4' fill='none' stroke='%23C0923B' stroke-width='0.8' opacity='0.11'/%3E%3Ccircle cx='57' cy='44' r='4' fill='none' stroke='%23C0923B' stroke-width='0.8' opacity='0.11'/%3E%3Cpath d='M0 0 L12 12 M88 0 L76 12 M0 88 L12 76 M88 88 L76 76' stroke='%23A0472A' stroke-width='0.6' opacity='0.07'/%3E%3C/svg%3E");
+}
+
+/* 7. FAQ (#faq) — calm ivory with delicate gold arch watermark */
+.raja-faq::before{
+  content:'';position:absolute;bottom:-120px;right:-110px;
+  width:clamp(220px,28vw,380px);height:clamp(220px,28vw,380px);
+  background:url('mandala.png') center/contain no-repeat;
+  opacity:.06;pointer-events:none;z-index:0;animation:mandalaSpinRev 180s linear infinite;
+}
+
+/* 8. Enquire (#enquire) — royal invitation crest peeking behind form */
+.raja-enquire{
+  background-color:var(--cream);
+  background-image:radial-gradient(640px 360px at 50% 45%, rgba(192,146,59,.10), transparent 72%);
+}
+.raja-enquire::before,.raja-enquire::after{
+  content:'';position:absolute;width:280px;height:280px;
+  background:url('mandala.png') center/contain no-repeat;
+  opacity:.09;pointer-events:none;z-index:0;
+}
+.raja-enquire::before{top:-70px;left:-90px;animation:mandalaSpin 130s linear infinite;}
+.raja-enquire::after{bottom:-80px;right:-90px;animation:mandalaSpinRev 130s linear infinite;}
+
+@media (prefers-reduced-motion:reduce){
+  .raja-suite::before,.raja-suite::after,.raja-heritage::before,
+  .raja-reels::after,.raja-faq::before,.raja-enquire::before,.raja-enquire::after{
+    animation:none!important;
+  }
+}
