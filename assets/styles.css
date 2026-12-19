@@ -320,13 +320,13 @@ h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
   letter-spacing:.1em;text-transform:uppercase;padding:.3rem .6rem;border-radius:999px;}
 
 /* ===========================================================
-   RAJASTHANI ARCHITECTURAL THEME — unique heritage motif per section
-   Inspired by Padharo House's real jali screens, Mughal arches,
-   block-print wallpaper, skylight geometry & Panna Meena stepwell.
+   RAJASTHANI ARCHITECTURAL THEME — every section is a distinct room
+   of Amer Fort & Padharo House. 100% bespoke crisp inline SVGs,
+   carefully framed & uncropped, zero extra image requests.
    =========================================================== */
-@keyframes mandalaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes mandalaSpinRev{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
-@keyframes lanternBreathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.9;transform:scale(1.06)}}
+@keyframes motifSpin{from{transform:translate(-50%,0) rotate(0deg)}to{transform:translate(-50%,0) rotate(360deg)}}
+@keyframes motifFloat{0%,100%{transform:translateY(0) scale(1);opacity:.65}50%{transform:translateY(-8px) scale(1.03);opacity:1}}
+@keyframes glowDrift{0%,100%{background-position:0% 50%,100% 50%,0 0}50%{background-position:12% 40%,88% 60%,0 0}}
 
 .raja-sec{position:relative;overflow:hidden;}
 .raja-sec > .max-w-7xl,
@@ -334,88 +334,122 @@ h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
 .raja-sec > .max-w-3xl,
 .raja-sec > .max-w-2xl{position:relative;z-index:2;}
 
-/* 1. The Space (#suite) — serene rotating mandala corner medallions */
-.raja-suite::before,.raja-suite::after{
-  content:'';position:absolute;pointer-events:none;z-index:0;
-  width:clamp(260px,34vw,460px);height:clamp(260px,34vw,460px);
-  background:url('mandala.png') center/contain no-repeat;opacity:.085;
-}
-.raja-suite::before{top:-110px;right:-110px;animation:mandalaSpin 120s linear infinite;}
-.raja-suite::after{bottom:-140px;left:-140px;animation:mandalaSpinRev 150s linear infinite;opacity:.065;}
-
-/* 2. Photo Gallery (#gallery) — warm dark-gold jali lattice + lantern glow */
-.raja-jali{
-  background-color:#231d18;
+/* 0. Highlights strip — delicate Rajput crenellated top & bottom gold hairline */
+.raja-highlights{
+  background-color:var(--cream);
   background-image:
-    radial-gradient(680px 420px at 18% 22%, rgba(192,146,59,.14), transparent 70%),
-    radial-gradient(620px 380px at 86% 78%, rgba(160,71,42,.18), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z' fill='none' stroke='%23C0923B' stroke-width='0.7' opacity='0.14'/%3E%3Ccircle cx='32' cy='32' r='8' fill='none' stroke='%23C0923B' stroke-width='0.7' opacity='0.14'/%3E%3Cpath d='M32 0 L32 16 M32 48 L32 64 M0 32 L16 32 M48 32 L64 32' stroke='%23C0923B' stroke-width='0.5' opacity='0.1'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath d='M0 10 H12 V4 A6 6 0 0 1 24 4 V10 H36 V4 A6 6 0 0 1 48 4' fill='none' stroke='%23C0923B' stroke-width='0.9' opacity='0.28'/%3E%3C/svg%3E");
+  background-repeat:repeat-x;
+  background-position:bottom center;
 }
 
-/* 3. Location (#location) — subtle stepwell diamond sandstone pattern */
+/* 1. The Space (#suite) — warm ivory sandstone + full uncropped lotus rosette motif */
+.raja-suite{
+  background-color:#fffdf9;
+  background-image:
+    radial-gradient(640px 380px at 90% 18%, rgba(192,146,59,.08), transparent 70%),
+    radial-gradient(520px 320px at 10% 85%, rgba(160,71,42,.05), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C0923B' stroke-width='0.6' opacity='0.11'%3E%3Cpath d='M60 12 C72 28 72 44 60 60 C48 44 48 28 60 12 Z'/%3E%3Cpath d='M60 108 C72 92 72 76 60 60 C48 76 48 92 60 108 Z'/%3E%3Cpath d='M12 60 C28 48 44 48 60 60 C44 72 28 72 12 60 Z'/%3E%3Cpath d='M108 60 C92 48 76 48 60 60 C76 72 92 72 108 60 Z'/%3E%3Ccircle cx='60' cy='60' r='10'/%3E%3Ccircle cx='60' cy='60' r='2.5' fill='%23A0472A' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:auto,auto,120px 120px;
+}
+
+/* 2. Photo Gallery (#gallery) — Sheesh Mahal 8-point geometric star lattice + candlelit glow */
+.raja-jali{
+  background-color:#201a16;
+  background-image:
+    radial-gradient(700px 440px at 16% 20%, rgba(192,146,59,.15), transparent 70%),
+    radial-gradient(640px 420px at 84% 80%, rgba(160,71,42,.19), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23C0923B' stroke-width='0.65' opacity='0.14'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3Cpath d='M0 40 H14 M66 40 H80 M40 0 V14 M40 66 V80'/%3E%3C/g%3E%3C/svg%3E");
+  animation:glowDrift 16s ease-in-out infinite;
+}
+
+/* 3. Location (#location) — Panna Meena stepwell symmetry + Aravalli ridge line at bottom */
 .raja-stepwell{
   background-color:var(--cream);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='44' viewBox='0 0 72 44'%3E%3Cpath d='M0 44 L36 8 L72 44' fill='none' stroke='%23A0472A' stroke-width='0.7' opacity='0.08'/%3E%3Cpath d='M0 22 L18 4 L36 22 L54 4 L72 22' fill='none' stroke='%23C0923B' stroke-width='0.6' opacity='0.09'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='110' viewBox='0 0 1200 110' preserveAspectRatio='none'%3E%3Cpath d='M0 110 L110 62 L240 84 L390 36 L540 72 L710 26 L880 68 L1030 42 L1200 78 L1200 110 Z' fill='%23A0472A' opacity='0.05'/%3E%3Cpath d='M0 110 L110 62 L240 84 L390 36 L540 72 L710 26 L880 68 L1030 42 L1200 78' fill='none' stroke='%23C0923B' stroke-width='1' opacity='0.24'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='48' viewBox='0 0 80 48'%3E%3Cpath d='M0 48 L40 8 L80 48 M16 48 L40 24 L64 48 M32 48 L40 40 L48 48' fill='none' stroke='%23A0472A' stroke-width='0.65' opacity='0.075'/%3E%3C/svg%3E");
+  background-repeat:no-repeat, repeat;
+  background-position:bottom center, top left;
+  background-size:100% 110px, 80px 48px;
 }
 
-/* 4. Amer Heritage Circle (#heritage) — centered royal compass mandala */
-.raja-heritage::before{
-  content:'';position:absolute;top:-150px;left:50%;transform:translateX(-50%);
-  width:clamp(340px,46vw,620px);height:clamp(340px,46vw,620px);
-  background:url('mandala.png') center/contain no-repeat;
-  opacity:.085;pointer-events:none;z-index:0;
-  animation:mandalaSpin 160s linear infinite;
-}
+/* 4. Amer Heritage Circle (#heritage) — FULL uncropped royal compass rose centered cleanly */
 .raja-heritage{
-  background-image:radial-gradient(800px 420px at 50% 0%, rgba(192,146,59,.09), transparent 65%);
+  background-color:#faf2e6;
+  background-image:radial-gradient(680px 360px at 50% 18%, rgba(192,146,59,.11), transparent 68%);
+}
+.raja-heritage::before{
+  content:'';position:absolute;top:24px;left:50%;transform:translate(-50%,0);
+  width:min(82vw,340px);height:min(82vw,340px);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23C0923B' opacity='0.22'%3E%3Ccircle cx='120' cy='120' r='112' stroke-width='0.8' stroke-dasharray='3 6'/%3E%3Ccircle cx='120' cy='120' r='96' stroke-width='0.9'/%3E%3Ccircle cx='120' cy='120' r='74' stroke-width='0.6' stroke-dasharray='2 5'/%3E%3Cpath d='M120 12 L130 110 L228 120 L130 130 L120 228 L110 130 L12 120 L110 110 Z' stroke-width='0.9'/%3E%3Cpath d='M120 38 L128 112 L202 120 L128 128 L120 202 L112 128 L38 120 L112 112 Z' transform='rotate(45 120 120)' stroke-width='0.7' stroke='%23A0472A'/%3E%3Ccircle cx='120' cy='120' r='16' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  pointer-events:none;z-index:0;animation:motifSpin 160s linear infinite;
 }
 
-/* 5. Instagram Reels (#reels) — twilight Aravalli glow + subtle jali */
+/* 5. Instagram Reels (#reels) — twilight jharokha arch pattern + warm sunset glow */
 .raja-reels{
-  background-color:#221c17;
+  background-color:#211b16;
   background-image:
-    radial-gradient(700px 420px at 50% 10%, rgba(192,146,59,.14), transparent 72%),
-    radial-gradient(580px 380px at 90% 90%, rgba(160,71,42,.20), transparent 72%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 6 C38 6 44 16 44 28 C44 40 38 50 28 50 C18 50 12 40 12 28 C12 16 18 6 28 6 Z' fill='none' stroke='%23C0923B' stroke-width='0.6' opacity='0.11'/%3E%3C/svg%3E");
+    radial-gradient(640px 380px at 50% 0%, rgba(192,146,59,.18), transparent 70%),
+    radial-gradient(560px 380px at 90% 92%, rgba(160,71,42,.22), transparent 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='86' viewBox='0 0 68 86'%3E%3Cpath d='M10 86 V44 Q10 24 34 10 Q58 24 58 44 V86' fill='none' stroke='%23C0923B' stroke-width='0.65' opacity='0.12'/%3E%3Cpath d='M20 86 V48 Q20 34 34 24 Q48 34 48 48 V86' fill='none' stroke='%23A0472A' stroke-width='0.55' opacity='0.13'/%3E%3C/svg%3E");
 }
 .raja-reels::after{
-  content:'';position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;
-  border-radius:999px;background:radial-gradient(circle,rgba(192,146,59,.18),transparent 68%);
-  pointer-events:none;z-index:0;animation:lanternBreathe 8s ease-in-out infinite;
+  content:'';position:absolute;right:6%;top:12%;width:240px;height:240px;
+  border-radius:999px;background:radial-gradient(circle,rgba(192,146,59,.16),transparent 68%);
+  pointer-events:none;z-index:0;animation:motifFloat 9s ease-in-out infinite;
 }
 
-/* 6. Your Host (#host) — warm Rajasthani block-print paper motif */
+/* 6. Your Host (#host) — authentic Sanganeri / Bagru block-print botanical motif */
 .raja-blockprint{
   background-color:#fff;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Ccircle cx='44' cy='44' r='3' fill='%23A0472A' opacity='0.08'/%3E%3Ccircle cx='44' cy='31' r='4' fill='none' stroke='%23C0923B' stroke-width='0.8' opacity='0.11'/%3E%3Ccircle cx='44' cy='57' r='4' fill='none' stroke='%23C0923B' stroke-width='0.8' opacity='0.11'/%3E%3Ccircle cx='31' cy='44' r='4' fill='none' stroke='%23C0923B' stroke-width='0.8' opacity='0.11'/%3E%3Ccircle cx='57' cy='44' r='4' fill='none' stroke='%23C0923B' stroke-width='0.8' opacity='0.11'/%3E%3Cpath d='M0 0 L12 12 M88 0 L76 12 M0 88 L12 76 M88 88 L76 76' stroke='%23A0472A' stroke-width='0.6' opacity='0.07'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='none' stroke='%23A0472A' stroke-width='0.7' opacity='0.085'%3E%3Cpath d='M55 24 C63 32 63 44 55 52 C47 44 47 32 55 24 Z'/%3E%3Cpath d='M55 86 C63 78 63 66 55 58 C47 66 47 78 55 86 Z'/%3E%3Cpath d='M24 55 C32 47 44 47 52 55 C44 63 32 63 24 55 Z'/%3E%3Cpath d='M86 55 C78 47 66 47 58 55 C66 63 78 63 86 55 Z'/%3E%3Ccircle cx='55' cy='55' r='3.5' fill='%23C0923B' stroke='none' opacity='0.7'/%3E%3Cpath d='M12 12 L20 20 M98 12 L90 20 M12 98 L20 90 M98 98 L90 90' stroke='%23C0923B'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* 7. FAQ (#faq) — calm ivory with delicate gold arch watermark */
-.raja-faq::before{
-  content:'';position:absolute;bottom:-120px;right:-110px;
-  width:clamp(220px,28vw,380px);height:clamp(220px,28vw,380px);
-  background:url('mandala.png') center/contain no-repeat;
-  opacity:.06;pointer-events:none;z-index:0;animation:mandalaSpinRev 180s linear infinite;
+/* 7. FAQ (#faq) — subtle Mughal scalloped arch divider border + warm alabaster */
+.raja-faq{
+  background-color:#fffdfb;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 24 Q30 24 45 10 Q60 0 75 10 Q90 24 120 24' fill='none' stroke='%23C0923B' stroke-width='0.9' opacity='0.22'/%3E%3Ccircle cx='60' cy='10' r='2' fill='%23A0472A' opacity='0.25'/%3E%3C/svg%3E"),
+    radial-gradient(600px 300px at 50% 100%, rgba(239,227,211,.48), transparent 72%);
+  background-repeat:repeat-x, no-repeat;
+  background-position:top center, bottom center;
 }
 
-/* 8. Enquire (#enquire) — royal invitation crest peeking behind form */
+/* 8. Enquire (#enquire) — royal letter framing with uncropped corner filigree inside bounds */
 .raja-enquire{
   background-color:var(--cream);
-  background-image:radial-gradient(640px 360px at 50% 45%, rgba(192,146,59,.10), transparent 72%);
+  background-image:
+    radial-gradient(700px 380px at 50% 50%, rgba(255,255,255,.65), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z' fill='none' stroke='%23C0923B' stroke-width='0.5' opacity='0.09'/%3E%3C/svg%3E");
 }
-.raja-enquire::before,.raja-enquire::after{
-  content:'';position:absolute;width:280px;height:280px;
-  background:url('mandala.png') center/contain no-repeat;
-  opacity:.09;pointer-events:none;z-index:0;
+.raja-enquire::before{
+  content:'';position:absolute;inset:18px;border:1px solid rgba(192,146,59,.22);border-radius:1.25rem;
+  pointer-events:none;z-index:0;
 }
-.raja-enquire::before{top:-70px;left:-90px;animation:mandalaSpin 130s linear infinite;}
-.raja-enquire::after{bottom:-80px;right:-90px;animation:mandalaSpinRev 130s linear infinite;}
+@media (max-width:640px){ .raja-enquire::before{inset:10px;border-radius:1rem;} }
+
+/* 9. Instagram CTA Band — subtle antique gold shimmer lattice over photo */
+.raja-cta-overlay{
+  background-image:
+    linear-gradient(180deg, rgba(133,58,34,.82), rgba(32,26,22,.88)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4 L52 28 L28 52 L4 28 Z' fill='none' stroke='%23EED6A0' stroke-width='0.6' opacity='0.14'/%3E%3C/svg%3E");
+}
+
+/* 10. Footer — Amer Fort crenellated skyline rampart + dark Sheesh Mahal border */
+.raja-footer{
+  position:relative;overflow:hidden;
+  background-color:#1c1713;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='18' viewBox='0 0 96 18'%3E%3Cpath d='M0 16 H16 V6 H28 V16 H44 V6 H56 V16 H72 V6 H84 V16 H96' fill='none' stroke='%23C0923B' stroke-width='0.9' opacity='0.34'/%3E%3C/svg%3E"),
+    radial-gradient(640px 260px at 85% 95%, rgba(160,71,42,.18), transparent 72%),
+    radial-gradient(560px 240px at 15% 20%, rgba(192,146,59,.08), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Ccircle cx='38' cy='38' r='10' fill='none' stroke='%23C0923B' stroke-width='0.5' opacity='0.09'/%3E%3Cpath d='M38 14 L62 38 L38 62 L14 38 Z' fill='none' stroke='%23C0923B' stroke-width='0.5' opacity='0.08'/%3E%3C/svg%3E");
+  background-repeat:repeat-x, no-repeat, no-repeat, repeat;
+  background-position:top center, bottom right, top left, center;
+}
 
 @media (prefers-reduced-motion:reduce){
-  .raja-suite::before,.raja-suite::after,.raja-heritage::before,
-  .raja-reels::after,.raja-faq::before,.raja-enquire::before,.raja-enquire::after{
-    animation:none!important;
-  }
+  .raja-jali,.raja-heritage::before,.raja-reels::after{animation:none!important;}
 }
