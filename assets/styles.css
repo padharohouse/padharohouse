@@ -62,7 +62,7 @@ h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
 .hero-caption{position:absolute; bottom:24px; right:24px; z-index:20; display:flex; align-items:center; gap:.5rem; padding:.45rem .85rem; border-radius:9999px; background:rgba(18,11,7,.52); border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(8px); color:#fff; font-size:.78rem; letter-spacing:.02em; transition:opacity .35s ease;}
 .hero-caption-dot{width:6px; height:6px; border-radius:9999px; background:var(--gold); flex:none;}
 @media (max-width:768px){ .hero-caption{display:none;} }
-@media (max-width:640px){ .hero-arrow{display:none;} }
+@media (max-width:1100px){ .hero-arrow{display:none;} }
 
 /* image hover zoom */
 .zoom{overflow:hidden;}
