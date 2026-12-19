@@ -94,7 +94,7 @@
         <div class="step" id="st3"><div class="step-dot">3</div></div>
       </div>
       <div class="flex justify-between text-[11px] font-semibold text-muted mt-2">
-        <span>Your stay &amp; details</span><span>Pay 30% by UPI</span><span>Confirm reference</span>
+        <span>Your stay &amp; details</span><span>Pay in full</span><span>Confirm reference</span>
       </div>
     </div>
   </div>
@@ -168,7 +168,7 @@
               <h2 class="font-serif text-xl">Choose how to pay</h2>
               <button class="btn btn-ghost text-sm" style="background:#eee7dd;color:#6E645A;border:0" id="back1" type="button">← Edit stay</button>
             </div>
-            <p class="text-xs text-muted mb-5">The balance, if any, is settled at check-in.</p>
+            <p class="text-xs text-muted mb-5">Full payment is made once online to confirm your stay — nothing due at check-in.</p>
 
             <!-- method picker (only enabled methods appear) -->
             <div id="methodBox" class="space-y-3 mb-5"></div>
@@ -448,7 +448,7 @@ let fp = null, checkIn = null, checkOut = null, guests = 2;
 const chosen = new Set();
 let QUOTE = null, BOOKING_REF = null;
 let method = null;            // UPI_DIRECT | RAZORPAY | BANK_TRANSFER
-let payOption = 'ADVANCE';    // ADVANCE | FULL
+let payOption = 'FULL';       // FULL (one-time payment) | ADVANCE
 let rzpResult = null;         // { paymentId }
 
 /* ---------------- live settings ---------------- */
@@ -665,8 +665,8 @@ function quote(){
       <span class="font-serif text-lg">Total</span><span class="font-serif text-2xl text-terra">${INR(total)}</span>
     </div>
     <div class="bg-cream rounded-lg p-3 mt-4 text-sm space-y-1">
-      <div class="flex justify-between"><span class="text-muted">Pay now (30%)</span><b class="text-terra">${INR(advance)}</b></div>
-      <div class="flex justify-between"><span class="text-muted">Due at check-in</span><b>${INR(balance)}</b></div>
+      <div class="flex justify-between"><span class="text-muted">Pay now (100% full payment)</span><b class="text-terra">${INR(total)}</b></div>
+      <div class="flex justify-between"><span class="text-muted">Due at check-in</span><b>&#8377;0</b></div>
     </div>`;
 }
 
@@ -763,12 +763,12 @@ function renderMethods(){
   paintPanels();
 }
 function renderAmountChoice(){
-  const allowAdv  = PAY.allow30PercentAdvance !== false;
-  const allowFull = !!PAY.allow100PercentFull;
+  const allowAdv  = PAY.allow30PercentAdvance === true;
+  const allowFull = PAY.allow100PercentFull !== false;
   const opts = [];
+  if (allowFull) opts.push({ id:'FULL', label:'100% full payment', sub:'one-time payment · nothing left at check-in' });
   if (allowAdv)  opts.push({ id:'ADVANCE', label:'30% advance now', sub:'balance at check-in' });
-  if (allowFull) opts.push({ id:'FULL', label:'100% full payment', sub:'nothing left to pay' });
-  if (!opts.length) opts.push({ id:'ADVANCE', label:'30% advance now', sub:'balance at check-in' });
+  if (!opts.length) opts.push({ id:'FULL', label:'100% full payment', sub:'one-time payment · nothing left at check-in' });
   if (!opts.some(o => o.id === payOption)) payOption = opts[0].id;
   $('amountBox').hidden = opts.length < 2;
   $('amountOpts').innerHTML = opts.map(o => `

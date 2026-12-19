@@ -1809,8 +1809,8 @@ function paintPay(){
   $('gUpi').checked  = PAY.enableUpi !== false && (PAY.enableUpi === true || !!PAY.upiId);
   $('gUpiId').value  = PAY.upiId || '';
   $('gPayee').value  = PAY.payeeName || 'Padharo House';
-  $('gAdv30').checked   = PAY.allow30PercentAdvance !== false;
-  $('gFull100').checked = !!PAY.allow100PercentFull;
+  $('gAdv30').checked   = PAY.allow30PercentAdvance === true;
+  $('gFull100').checked = PAY.allow100PercentFull !== false;
   $('gRzp').checked  = !!PAY.enableRazorpay;
   $('gRzpKey').value = PAY.razorpayKeyId || '';
   $('gRzpFee').value = PAY.gatewayFeePercent ?? '';
