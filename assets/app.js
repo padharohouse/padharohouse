@@ -242,15 +242,29 @@
   const capText = document.getElementById('heroCaptionText');
   const DUR = 4500;
   hero.style.setProperty('--slide-dur', (DUR / 1000) + 's');
-  let slides = [], dots = [], i = 0, timer = null, touchX = 0;
+  let slides = [], dots = [], i = 0, prevIdx = -1, timer = null, touchX = 0;
+  const counterEl = document.getElementById('heroCounter');
 
   function render() {
-    slides.forEach((s, n) => s.classList.toggle('active', n === i));
+    slides.forEach((s, n) => {
+      s.classList.toggle('prev', n === prevIdx && n !== i);
+      if (n === i) {
+        s.classList.remove('active');
+        void s.offsetWidth; // restart curtain wipe + dolly animation cleanly
+        s.classList.add('active');
+      } else {
+        s.classList.remove('active');
+      }
+    });
     dots.forEach((d, n) => {
       const on = n === i;
       d.classList.remove('active');
       if (on) { void d.offsetWidth; d.classList.add('active'); }
     });
+    if (counterEl && slides.length) {
+      const pad = n => String(n + 1).padStart(2, '0');
+      counterEl.innerHTML = '<b>' + pad(i) + '</b> / ' + pad(slides.length - 1);
+    }
     if (capText && slides[i]) {
       const txt = slides[i].getAttribute('data-caption') || slides[i].getAttribute('alt') || '';
       capText.textContent = txt;
@@ -258,6 +272,7 @@
   }
   function go(n, user) {
     if (slides.length < 2) return;
+    prevIdx = i;
     i = (n + slides.length) % slides.length;
     render();
     if (user) restart();

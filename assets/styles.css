@@ -51,14 +51,35 @@ h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
   .hero-dots{bottom:18px;}
 }
 
-/* hero slider — alternating Ken Burns (in/out) + progress bar + floating caption */
-.hero .hero-slides{position:absolute; inset:0; z-index:0;}
-.hero .slide{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.0); transition:opacity 1.1s ease; will-change:opacity,transform;}
-.hero .slide.active{opacity:1; animation:heroZoomIn 6s ease-out forwards;}
-.hero .slide:nth-child(even).active{animation-name:heroZoomOut;}
-@keyframes heroZoomIn{from{transform:scale(1.0)}to{transform:scale(1.07)}}
-@keyframes heroZoomOut{from{transform:scale(1.07)}to{transform:scale(1.0)}}
-@media (prefers-reduced-motion:reduce){ .hero .slide.active{animation:none;} }
+/* hero slider — signature silk-curtain wipe + cinema dolly pan + gold-accent counter */
+.hero .hero-slides{position:absolute; inset:0; z-index:0; background:#140e0a;}
+.hero .slide{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; z-index:0;
+  transform:scale(1.07) translateX(-1.5%); clip-path:inset(0 0 0 0);
+  transition:opacity 1s ease; will-change:opacity,transform,clip-path;}
+.hero .slide.prev{opacity:1; z-index:1; transition:opacity .9s ease;}
+.hero .slide.active{opacity:1; z-index:2;
+  animation:curtainWipe 1.25s cubic-bezier(.77,0,.175,1) both, dollyRight 6s ease-out forwards;}
+.hero .slide:nth-child(even).active{
+  animation:curtainWipeRight 1.25s cubic-bezier(.77,0,.175,1) both, dollyLeft 6s ease-out forwards;}
+@keyframes curtainWipe{
+  from{clip-path:inset(0 50% 0 50%); filter:brightness(1.12);}
+  to{clip-path:inset(0 0 0 0); filter:brightness(1);}
+}
+@keyframes curtainWipeRight{
+  from{clip-path:inset(0 0 0 100%); filter:brightness(1.12);}
+  to{clip-path:inset(0 0 0 0); filter:brightness(1);}
+}
+@keyframes dollyRight{
+  from{transform:scale(1.07) translateX(-1.8%);}
+  to{transform:scale(1.07) translateX(1.8%);}
+}
+@keyframes dollyLeft{
+  from{transform:scale(1.07) translateX(1.8%);}
+  to{transform:scale(1.07) translateX(-1.8%);}
+}
+@media (prefers-reduced-motion:reduce){ .hero .slide.active{animation:none; clip-path:none; transform:none;} }
+.hero-counter{font-family:'Playfair Display',Georgia,serif; font-size:.82rem; letter-spacing:.14em; color:rgba(255,255,255,.88); padding-right:.55rem; margin-right:.2rem; border-right:1px solid rgba(192,146,59,.65);}
+.hero-counter b{color:var(--gold); font-weight:600;}
 .hero-arrow{position:absolute; top:50%; transform:translateY(-50%); z-index:20; width:46px; height:46px; border-radius:9999px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.45); color:#fff; font-size:1.6rem; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(4px); transition:.2s;}
 .hero-arrow:hover{background:rgba(255,255,255,.3);}
 .hero-arrow.prev{left:18px;} .hero-arrow.next{right:18px;}
