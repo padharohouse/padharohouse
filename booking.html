@@ -159,6 +159,12 @@
             <div id="pkgBox" class="space-y-3"><p class="text-sm text-muted">Loading experiences…</p></div>
           </div>
 
+          <div class="bg-white rounded-2xl p-6 border border-[#efe6da] mt-6" id="addonsCard" hidden>
+            <h2 class="font-serif text-xl mb-1">Optional stay add-ons</h2>
+            <p class="text-xs text-muted mb-4">Make your arrival or evening extra special — added live to your total.</p>
+            <div id="addonsBox" class="space-y-2.5"></div>
+          </div>
+
           <div class="bg-white rounded-2xl p-6 border border-[#efe6da] mt-6">
             <h2 class="font-serif text-xl mb-4">4 · Your details</h2>
             <div class="grid sm:grid-cols-2 gap-4">
@@ -218,16 +224,26 @@
                     <img id="qr" alt="UPI QR code for Padharo House" width="190" height="190" class="block" />
                   </div>
                   <p class="text-[11px] text-muted mt-2">Scan with any UPI app</p>
+                  <a id="qrSaveBtn" href="#" download="padharo-house-upi-qr.png" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-full border border-[#e6d8c6] bg-cream text-[11px] font-semibold text-ink hover:border-terra transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-terra"></i> Save QR Code
+                  </a>
                 </div>
                 <div>
                   <p class="text-sm font-semibold mb-2">Or pay from this device</p>
                   <a id="upiLink" class="btn btn-primary w-full justify-center mb-3" href="#"><i data-lucide="smartphone" class="w-4 h-4"></i> Open UPI app</a>
                   <div class="text-xs text-muted space-y-1.5">
-                    <div class="flex justify-between gap-3 bg-cream rounded px-3 py-2"><span>UPI ID</span><b class="text-ink" id="vpaShow">—</b></div>
+                    <div class="flex items-center justify-between gap-2 bg-cream rounded px-3 py-2">
+                      <span>UPI ID</span>
+                      <span class="flex items-center gap-2">
+                        <b class="text-ink" id="vpaShow">—</b>
+                        <button type="button" id="copyUpiBtn" class="px-2 py-0.5 rounded bg-white border border-[#e6d8c6] text-[10px] font-semibold text-terra hover:bg-terra hover:text-white transition">Copy</button>
+                      </span>
+                    </div>
                     <div class="flex justify-between gap-3 bg-cream rounded px-3 py-2"><span>Payee</span><b class="text-ink" id="payeeShow">Padharo House</b></div>
                     <div class="flex justify-between gap-3 bg-cream rounded px-3 py-2"><span>Reference</span><b class="text-ink" id="refShow">—</b></div>
                   </div>
-                  <p class="text-[11px] text-muted mt-3">GPay · PhonePe · Paytm · any bank UPI app. Afterwards note the <b>12-digit UTR / transaction reference</b>.</p>
+                  <p class="text-[11px] text-muted mt-3">Inside Instagram? Use <b>Copy</b> UPI ID or <b>Save QR Code</b>, then pay in GPay / PhonePe / Paytm. Note the <b>12-digit UTR</b> afterwards.</p>
                 </div>
               </div>
             </div>
@@ -255,7 +271,21 @@
               </div>
             </div>
 
-            <button class="btn btn-primary w-full justify-center mt-6" id="toStep3" type="button">I have paid — enter reference <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+            <!-- Clear Cancellation & Check-in/out Policy Box -->
+            <div class="mt-5 rounded-xl border border-[#e6d8c6] bg-cream p-4 text-xs leading-relaxed">
+              <div class="font-semibold text-ink mb-1.5 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-[#1f7a43]"></i> Booking Policies — Peace of Mind</div>
+              <ul class="space-y-1 text-muted">
+                <li>• <b>Check-in:</b> 2:00 PM · <b>Check-out:</b> 11:00 AM (valid govt. ID required)</li>
+                <li>• <b>7+ days before check-in:</b> 100% full refund · <b>3–6 days:</b> 50% refund or free date change</li>
+                <li>• <b>Under 48 hours:</b> Non-refundable</li>
+              </ul>
+              <div class="mt-2 flex flex-wrap gap-3 text-[11px]">
+                <a href="cancellation-refund.html" target="_blank" rel="noopener" class="text-terra font-semibold hover:underline">Full Cancellation Policy ↗</a>
+                <a href="terms.html" target="_blank" rel="noopener" class="text-terra font-semibold hover:underline">Terms &amp; House Rules ↗</a>
+              </div>
+            </div>
+
+            <button class="btn btn-primary w-full justify-center mt-5" id="toStep3" type="button">I have paid — enter reference <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
           </div>
         </div>
 
@@ -304,7 +334,7 @@
             </div>
             <div id="mailNote" class="text-xs text-muted mb-5" hidden></div>
             <div class="flex flex-wrap gap-3 justify-center">
-              <a class="btn btn-primary" id="doneWa" href="#" target="_blank" rel="noopener"><i data-lucide="message-circle" class="w-4 h-4"></i> Message us on WhatsApp</a>
+              <a class="btn btn-primary" id="doneWa" href="#" target="_blank" rel="noopener"><i data-lucide="message-circle" class="w-4 h-4"></i> Send my booking details on WhatsApp</a>
               <a class="btn btn-outline" data-map href="https://www.google.com/maps/search/?api=1&query=26.987683983961603,75.8550010443521" target="_blank" rel="noopener"><i data-lucide="map-pin" class="w-4 h-4"></i> Map pin</a>
             </div>
           </div>
@@ -471,9 +501,44 @@ let payOption = 'FULL';       // FULL (one-time payment) | ADVANCE
 let rzpResult = null;         // { paymentId }
 
 /* ---------------- live settings ---------------- */
+const chosenAddons = new Set();
+let ADDONS = [];
+function renderAddons(){
+  const card = $('addonsCard'), box = $('addonsBox');
+  if (!card || !box) return;
+  const active = (Array.isArray(SITE.addons) ? SITE.addons : []).filter(a => a && a.title && a.active === true);
+  ADDONS = active;
+  card.hidden = active.length === 0;
+  if (!active.length) return;
+  box.innerHTML = active.map((a, i) => `
+    <label class="pkg${chosenAddons.has(i)?' on':''}" data-addon="${i}">
+      <input type="checkbox" class="mt-1 w-4 h-4 accent-[#A0472A]" ${chosenAddons.has(i)?'checked':''} />
+      <span class="flex-1">
+        <b class="block text-sm">${esc(a.title)}</b>
+        ${a.desc ? `<span class="block text-xs text-muted">${esc(a.desc)}</span>` : ''}
+      </span>
+      <span class="font-semibold text-sm text-terra whitespace-nowrap">${INR(Number(a.price)||0)}</span>
+    </label>`).join('');
+  box.querySelectorAll('[data-addon]').forEach(el => el.addEventListener('click', e => {
+    e.preventDefault();
+    const i = +el.dataset.addon;
+    if (chosenAddons.has(i)) chosenAddons.delete(i); else chosenAddons.add(i);
+    renderAddons(); quote();
+  }));
+}
+$('copyUpiBtn')?.addEventListener('click', () => {
+  const vpa = $('vpaShow')?.textContent?.trim();
+  if (!vpa || vpa === '—') return;
+  navigator.clipboard?.writeText(vpa).then(() => {
+    const b = $('copyUpiBtn'); b.textContent = 'Copied!';
+    setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+  }).catch(()=>{});
+});
 onSnapshot(doc(db,'config','site_settings'), s => {
   SITE = { ...FALLBACK, ...(s.exists() ? s.data() : {}) };
   applySite();
+  renderAddons();
+  quote();
   if (!$('pane2').hidden) renderMethods();
 }, e => console.warn('site_settings', e));
 
@@ -656,7 +721,11 @@ function quote(){
     const mult = unit === 'night' ? nights.length : unit === 'guest' ? guests : 1;
     return { id:p.id, title:p.title, price:Number(p.price)||0, unit, amount:(Number(p.price)||0)*mult, mult };
   });
-  const pkgTotal = picked.reduce((s,p) => s + p.amount, 0);
+  const pickedAddons = ADDONS.filter((_, i) => chosenAddons.has(i)).map(a => ({
+    title:a.title, price:Number(a.price)||0, amount:Number(a.price)||0
+  }));
+  const addonsTotal = pickedAddons.reduce((s,a) => s + a.amount, 0);
+  const pkgTotal = picked.reduce((s,p) => s + p.amount, 0) + addonsTotal;
 
   // long-stay saving, then any influencer / promo code
   const weekly = (nights.length >= 7 && T.weeklyDiscount) ? Math.round(room * T.weeklyDiscount / 100) : 0;
@@ -687,6 +756,7 @@ function quote(){
       ${peak ? row('Peak season surcharge', INR(peak)) : ''}
       ${extra ? row(`Extra guest (${extraGuests} &times; ${nights.length} night${nights.length>1?'s':''})`, INR(extra)) : ''}
       ${picked.map(p => row(esc(p.title) + (p.mult>1?`<span class="block text-[11px] text-muted">${p.mult} × ${INR(p.price)}</span>`:''), INR(p.amount))).join('')}
+      ${(typeof ADDONS !== 'undefined' ? ADDONS.filter((_, i) => chosenAddons.has(i)) : []).map(a => row(esc(a.title) + ' <span class="text-[10px] text-muted">(add-on)</span>', INR(Number(a.price)||0))).join('')}
       ${weekly ? row('Weekly stay saving (' + T.weeklyDiscount + '%)', '&minus; ' + INR(weekly), 'text-[#1f7a43]') : ''}
       ${promo.amount ? row(esc(promo.label), '&minus; ' + INR(promo.amount), 'text-[#1f7a43]') : ''}
       <div class="flex justify-between py-1.5 border-t border-[#eee5d9] mt-1"><span class="text-muted">Subtotal</span><b>${INR(sub)}</b></div>
@@ -837,6 +907,9 @@ function paintPanels(){
                 '&tr=' + encodeURIComponent(BOOKING_REF.replace(/-/g,''));
     $('upiLink').href = uri;
     $('vpaShow').textContent = PAY.upiId;
+    const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(uri);
+    const saveBtn = $('qrSaveBtn');
+    if (saveBtn) saveBtn.href = qrUrl;
     $('payeeShow').textContent = payee;
     $('refShow').textContent = BOOKING_REF;
     $('qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=' + encodeURIComponent(uri);
