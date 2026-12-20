@@ -70,9 +70,9 @@
     @keyframes ldrRise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
     @keyframes ldrFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
     @keyframes loaderFail{to{opacity:0;visibility:hidden;pointer-events:none;}}
-    /* content eases in beneath the lifting curtain */
-    @keyframes contentIn{from{opacity:0;transform:scale(1.012)}to{opacity:1;transform:none}}
-    body.booted #live,body.booted #openingSoon{animation:contentIn .95s cubic-bezier(.16,.84,.26,1) both;}
+    /* content eases in beneath the lifting curtain — opacity ONLY so position:fixed never breaks */
+    @keyframes contentIn{from{opacity:0}to{opacity:1}}
+    body.booted #live,body.booted #openingSoon{animation:contentIn .65s ease;}
     @media (prefers-reduced-motion:reduce){
       #loader,#loader .ldr-in,#loader .ldr-bar i{animation:none!important;transition:opacity .3s ease!important;}
       #loader.hide{opacity:0;transform:none;}
@@ -1473,6 +1473,8 @@
       document.getElementById('reelModalBody').innerHTML = '';
       document.body.style.overflow = '';
     };
+    const _rmInit = document.getElementById('reelModal');
+    if (_rmInit && _rmInit.parentElement !== document.body) document.body.appendChild(_rmInit);
     document.getElementById('reelModalClose')?.addEventListener('click', closeReelModal);
     document.getElementById('reelModal')?.addEventListener('click', e => { if (e.target.id === 'reelModal') closeReelModal(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReelModal(); });

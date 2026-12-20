@@ -119,7 +119,7 @@ h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
 .pill{display:inline-block; padding:.28rem .7rem; border-radius:9999px; font-size:.74rem; font-weight:600; background:var(--cream); color:var(--terra); border:1px solid #ecd9c6;}
 
 /* gallery lightbox */
-.lightbox{position:fixed; inset:0; z-index:100; background:rgba(15,10,7,.92); display:none; align-items:center; justify-content:center; padding:24px;}
+.lightbox{position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; z-index:9999; background:rgba(15,10,7,.92); display:none; align-items:center; justify-content:center; padding:24px;}
 .lightbox.open{display:flex;}
 .lightbox img{max-width:92vw; max-height:88vh; border-radius:.5rem; box-shadow:0 30px 80px rgba(0,0,0,.6);}
 .lightbox .lb-close,.lightbox .lb-nav{position:absolute; color:#fff; cursor:pointer; user-select:none; opacity:.85; transition:.2s;}

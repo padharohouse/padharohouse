@@ -58,19 +58,24 @@
   /* ---- lightbox gallery ---- */
   const lb = document.getElementById('lightbox');
   if (lb) {
+    // ensure lightbox always lives directly under <body> so position:fixed is 100% viewport-anchored
+    if (lb.parentElement !== document.body) document.body.appendChild(lb);
     const lbImg = lb.querySelector('img');
     const items = Array.from(document.querySelectorAll('[data-lb]'));
     const srcs = items.map(el => el.getAttribute('data-lb'));
     let idx = 0;
     const show = i => { idx = (i + srcs.length) % srcs.length; lbImg.src = srcs[idx]; };
-    items.forEach((el, i) => el.addEventListener('click', () => { lb.classList.add('open'); show(i); }));
-    lb.querySelector('.lb-close').addEventListener('click', () => lb.classList.remove('open'));
+    const closeLb = () => { lb.classList.remove('open'); document.body.style.overflow = ''; };
+    items.forEach((el, i) => el.addEventListener('click', () => {
+      lb.classList.add('open'); document.body.style.overflow = 'hidden'; show(i);
+    }));
+    lb.querySelector('.lb-close').addEventListener('click', closeLb);
     lb.querySelector('.lb-prev').addEventListener('click', e => { e.stopPropagation(); show(idx - 1); });
     lb.querySelector('.lb-next').addEventListener('click', e => { e.stopPropagation(); show(idx + 1); });
-    lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
     document.addEventListener('keydown', e => {
       if (!lb.classList.contains('open')) return;
-      if (e.key === 'Escape') lb.classList.remove('open');
+      if (e.key === 'Escape') closeLb();
       if (e.key === 'ArrowLeft') show(idx - 1);
       if (e.key === 'ArrowRight') show(idx + 1);
     });
