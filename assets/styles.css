@@ -358,6 +358,9 @@ h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
   background-position:bottom center;
   background-size:100% 145px;
 }
+@media (max-width:767px){
+  .raja-highlights{background-size:100% 54px;}
+}
 
 /* 1. The Space (#suite) — warm ivory sandstone + whisper-soft lotus rosette */
 .raja-suite{
