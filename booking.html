@@ -564,11 +564,12 @@ function applySite(){
 /* ============================================================
    1. LIVE AVAILABILITY
    ============================================================ */
+let isSubmitting = false;
 onSnapshot(collection(db,'blocked_dates'), snap => {
   BLOCKED = new Set(snap.docs.map(d => d.id));
   buildPicker();
-  // if a held date slipped into the current selection, clear it
-  if (checkIn && checkOut && rangeHasBlocked(checkIn, checkOut)) {
+  // ignore our own hold while submitting, otherwise we wipe checkIn/QUOTE mid-confirmation!
+  if (!isSubmitting && checkIn && checkOut && rangeHasBlocked(checkIn, checkOut)) {
     checkIn = checkOut = null; if (fp) fp.clear();
     showDateErr('Sorry — one of those nights was just taken. Please choose again.');
     paintDates(); quote();
@@ -1023,9 +1024,13 @@ $('submitBooking').addEventListener('click', async () => {
   }
   err.hidden = true;
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Submitting…';
+  isSubmitting = true;
+  // snapshot values before Firestore writes trigger blocked_dates onSnapshot
+  const snapQuote = { ...QUOTE, nightList: QUOTE.nightList.slice(), packages: QUOTE.packages.slice() };
+  const snapIn = checkIn, snapOut = checkOut;
 
   const name = $('gName').value.trim(), phone = $('gPhone').value.trim(), email = $('gEmail').value.trim();
-  const pkgTitles = QUOTE.packages.map(p => p.title).join(', ');
+  const pkgTitles = snapQuote.packages.map(p => p.title).join(', ');
   const paidNow = amountNow();
   const ref = manual ? utr : rzpResult.paymentId;
   const record = {
@@ -1037,25 +1042,25 @@ $('submitBooking').addEventListener('click', async () => {
     paymentRef: ref,
     paymentVerified: false,
     guestName: name, phone, email,
-    checkIn: checkIn, checkOut: checkOut,
-    nights: QUOTE.nights, guests: guests,
-    packages: QUOTE.packages.map(p => ({ id:p.id, title:p.title, amount:p.amount })),
+    checkIn: snapIn, checkOut: snapOut,
+    nights: snapQuote.nights, guests: guests,
+    packages: snapQuote.packages.map(p => ({ id:p.id, title:p.title, amount:p.amount })),
     packageTitle: pkgTitles,
-    roomTotal: QUOTE.room, peakTotal: QUOTE.peak, extraGuestTotal: QUOTE.extra,
-    packagesTotal: QUOTE.pkgTotal, taxPercent: QUOTE.taxPct, taxAmount: QUOTE.tax,
-    totalAmount: QUOTE.total,
+    roomTotal: snapQuote.room, peakTotal: snapQuote.peak, extraGuestTotal: snapQuote.extra,
+    packagesTotal: snapQuote.pkgTotal, taxPercent: snapQuote.taxPct, taxAmount: snapQuote.tax,
+    totalAmount: snapQuote.total,
     advanceDue: paidNow,
     advanceClaimed: paidNow,
     advancePaid: 0,
-    balanceDue: QUOTE.total - paidNow,
+    balanceDue: snapQuote.total - paidNow,
     utr: manual ? utr : '',
     utrVerified: false, checkedIn: false, cancelled: false,
     notes: $('gNotes').value.trim(),
-    promoCode: QUOTE.promoCode || '',
-    promoDiscount: QUOTE.promo || 0,
-    weeklyDiscount: QUOTE.weekly || 0,
-    tariffName: QUOTE.tariffName || '',
-    blockedDates: QUOTE.nightList,
+    promoCode: snapQuote.promoCode || '',
+    promoDiscount: snapQuote.promo || 0,
+    weeklyDiscount: snapQuote.weekly || 0,
+    tariffName: snapQuote.tariffName || '',
+    blockedDates: snapQuote.nightList,
     createdAt: serverTimestamp(),
     dispatch: {}
   };
@@ -1066,12 +1071,13 @@ $('submitBooking').addEventListener('click', async () => {
   try {
     await withTimeout(addDoc(collection(db,'bookings'), record), 12000);
     const batch = writeBatch(db);
-    QUOTE.nightList.forEach(k => batch.set(doc(db,'blocked_dates',k), {
+    snapQuote.nightList.forEach(k => batch.set(doc(db,'blocked_dates',k), {
       date: k, reason: 'booking', source: 'guest_booking',
       bookingId: BOOKING_REF, createdAt: serverTimestamp()
     }));
     await withTimeout(batch.commit(), 12000);
   } catch (ex) {
+    isSubmitting = false;
     console.error('booking save failed', ex);
     err.innerHTML = 'We could not save your booking just now. Your payment is safe — please ' +
       '<a class="underline font-semibold" href="' + waLink(
@@ -1082,43 +1088,44 @@ $('submitBooking').addEventListener('click', async () => {
     return;
   }
 
-  // count the promo use and the revenue it brought in (counters only — the
-  // rules forbid the browser touching the discount, cap or dates)
-  if (QUOTE.promoCode) {
-    const r = REFERRALS.find(x => String(x.code || '').toUpperCase() === QUOTE.promoCode);
+  // count the promo use and the revenue it brought in
+  if (snapQuote.promoCode) {
+    const r = REFERRALS.find(x => String(x.code || '').toUpperCase() === snapQuote.promoCode);
     if (r) {
       updateDoc(doc(db, 'referrals', r.id), {
         uses: increment(1),
-        revenue: increment(QUOTE.total),
+        revenue: increment(snapQuote.total),
         lastUsedAt: serverTimestamp()
       }).catch(e => console.warn('promo counter not updated', e));
     }
   }
 
-  const sent = await sendWebhook({
+  // fire email webhook in background so guest sees confirmation INSTANTLY
+  sendWebhook({
     type: 'BOOKING',
     bookingId: BOOKING_REF, guestName: name, phone: phone, email: email,
-    checkIn: fmtD(checkIn), checkOut: fmtD(checkOut),
+    checkIn: fmtD(snapIn), checkOut: fmtD(snapOut),
     checkInTime: S('checkInTime'), checkOutTime: S('checkOutTime'),
-    nights: QUOTE.nights, guests: guests,
+    nights: snapQuote.nights, guests: guests,
     packageTitle: pkgTitles || 'Stay only',
     paymentMethod: method, paymentOption: payOption, paymentRef: ref, utr: manual ? utr : '',
-    totalAmount: QUOTE.total, advanceClaimed: paidNow, balanceDue: QUOTE.total - paidNow,
+    totalAmount: snapQuote.total, advanceClaimed: paidNow, balanceDue: snapQuote.total - paidNow,
     mapLink: mapLink(), hostEmail: S('email'), hostPhone: S('displayPhone')
-  });
-  if (!sent) {
-    $('mailNote').textContent = 'Email confirmations are not switched on yet — we will message you on WhatsApp instead.';
-    $('mailNote').hidden = false;
-  }
+  }).then(sent => {
+    if (!sent) {
+      $('mailNote').textContent = 'Email confirmations are not switched on yet — we will message you on WhatsApp instead.';
+      $('mailNote').hidden = false;
+    }
+  }).catch(()=>{});
 
   $('doneId').textContent = BOOKING_REF;
   $('doneSummary').innerHTML =
-    fmtD(checkIn) + ' → ' + fmtD(checkOut) + ' · ' + QUOTE.nights + ' night' + (QUOTE.nights>1?'s':'') +
+    fmtD(snapIn) + ' → ' + fmtD(snapOut) + ' · ' + snapQuote.nights + ' night' + (snapQuote.nights>1?'s':'') +
     ' · ' + guests + ' guest' + (guests>1?'s':'') +
     '<br>Paid ' + INR(paidNow) +
-    (QUOTE.total - paidNow > 0 ? ' · ' + INR(QUOTE.total - paidNow) + ' due at check-in' : ' · fully paid');
+    (snapQuote.total - paidNow > 0 ? ' · ' + INR(snapQuote.total - paidNow) + ' due at check-in' : ' · fully paid');
   $('doneWa').href = waLink('Khamma Ghani! I have just booked Padharo House.\n\nRef: ' + BOOKING_REF +
-    '\nName: ' + name + '\nDates: ' + fmtD(checkIn) + ' to ' + fmtD(checkOut) + '\nPayment ref: ' + ref);
+    '\nName: ' + name + '\nDates: ' + fmtD(snapIn) + ' to ' + fmtD(snapOut) + '\nPayment ref: ' + ref);
   [1,2,3].forEach(i => $('pane'+i).hidden = true);
   $('paneDone').hidden = false;
   $('st3').className = 'step done'; $('ln2').className = 'step-line done';
