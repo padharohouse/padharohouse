@@ -134,6 +134,15 @@
             </div>
             <input type="text" id="dates" class="hidden" />
             <div id="dateErr" class="err mt-3" hidden></div>
+            <div id="maxNightsBox" class="mt-3 rounded-xl border border-gold/60 bg-cream p-4 text-sm" hidden>
+              <div class="font-semibold text-ink mb-1">Planning a longer stay?</div>
+              <p class="text-xs text-muted mb-3" id="maxNightsMsg">Online bookings are limited to 3 nights at a time. For longer stays and special rates, contact us directly:</p>
+              <div class="flex flex-wrap gap-2">
+                <a data-wa href="https://wa.me/919461884005" target="_blank" rel="noopener" class="btn btn-primary text-xs px-4 py-2"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>
+                <a data-tel href="tel:+919461884005" class="btn btn-outline text-xs px-4 py-2"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Call us</a>
+                <a data-email-link href="mailto:padharohouse@gmail.com" class="btn btn-outline text-xs px-4 py-2"><i data-lucide="mail" class="w-3.5 h-3.5"></i> Email</a>
+              </div>
+            </div>
             <div class="grid grid-cols-2 gap-3 mt-4">
               <div class="bg-cream rounded-lg p-3"><div class="text-[11px] text-muted font-semibold">CHECK-IN</div><div class="font-semibold" id="dIn">—</div><div class="text-[11px] text-muted" id="ciTime">from 2:00 PM</div></div>
               <div class="bg-cream rounded-lg p-3"><div class="text-[11px] text-muted font-semibold">CHECK-OUT</div><div class="font-semibold" id="dOut">—</div><div class="text-[11px] text-muted" id="coTime">by 11:00 AM</div></div>
@@ -400,7 +409,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, collection, onSnapshot, addDoc, writeBatch, serverTimestamp,
-         updateDoc, increment }
+         updateDoc, increment, runTransaction }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ============================================================
@@ -423,7 +432,7 @@ const FALLBACK = {
   whatsappNumber:'919461884005', displayPhone:'+91 94618 84005',
   email:'padharohouse@gmail.com', instagramUrl:'https://www.instagram.com/padharo_house',
   mapLat:'26.987683983961603', mapLng:'75.8550010443521',
-  checkInTime:'2:00 PM', checkOutTime:'11:00 AM', baseGuests:2, maxGuests:4,
+  checkInTime:'2:00 PM', checkOutTime:'11:00 AM', baseGuests:2, maxGuests:4, maxNights:3,
   googleAppsScriptWebhookUrl:''
 };
 let SITE = { ...FALLBACK }, PAY = {};
@@ -606,6 +615,18 @@ function buildPicker(){
         showDateErr('Those dates include a night that is already taken. Please pick a clear range.');
         fp.clear(); checkIn = checkOut = null; paintDates(); quote(); return;
       }
+      const nCount = nightsOf(a, b).length;
+      const maxN = maxNightsAllowed();
+      if (nCount > maxN) {
+        checkIn = a; checkOut = b; paintDates(); quote();
+        const mb = $('maxNightsBox'), mm = $('maxNightsMsg');
+        if (mm) mm.textContent = 'Direct online bookings are limited to ' + maxN + ' night' + (maxN>1?'s':'') + ' at a time. Planning a ' + nCount + '-night stay? Contact us directly for availability & special long-stay rates:';
+        if (mb) mb.hidden = false;
+        const waBtn = mb?.querySelector('[data-wa]');
+        if (waBtn) waBtn.href = waLink('Khamma Ghani! I would like to book Padharo House for ' + nCount + ' nights (' + fmtD(a) + ' to ' + fmtD(b) + ', ' + guests + ' guests). Please share availability & best rate.');
+        return;
+      }
+      if ($('maxNightsBox')) $('maxNightsBox').hidden = true;
       checkIn = a; checkOut = b; paintDates(); quote();
     }
   });
@@ -804,18 +825,55 @@ const phoneDigits = v => String(v||'').replace(/\D/g,'');
 const amountNow = () => !QUOTE ? 0 : (payOption === 'FULL' ? QUOTE.total : QUOTE.advance);
 const balanceAfter = () => !QUOTE ? 0 : QUOTE.total - amountNow();
 
-$('toStep2').addEventListener('click', () => {
+function sourceCodeLetter(){
+  const qp = new URLSearchParams(location.search);
+  const utm = (qp.get('utm_source') || '').toLowerCase();
+  const ref = (qp.get('ref') || localStorage.getItem('ph_ref') || '').toLowerCase();
+  if (utm === 'instagram' || ref === 'ig' || /instagram/i.test(document.referrer||'')) return 'I';
+  if (ref && ref !== 'ig') return 'R';
+  if (/google|bing|duckduckgo|yahoo/i.test(document.referrer||'')) return 'G';
+  return 'W'; // direct website
+}
+async function nextBookingRef(){
+  const yy = String(new Date().getFullYear()).slice(-2);
+  const src = sourceCodeLetter();
+  const prefix = 'PH-' + yy + src;
+  try {
+    const cRef = doc(db, 'counters', 'booking_seq');
+    const next = await runTransaction(db, async tx => {
+      const snap = await tx.get(cRef);
+      const cur = snap.exists() ? (Number(snap.data().seq) || 0) : 0;
+      const n = cur + 1;
+      tx.set(cRef, { seq: n }, { merge: true });
+      return n;
+    });
+    return prefix + String(next).padStart(3, '0'); // e.g. PH-26W001
+  } catch (e) {
+    // fallback if counters rule isn't published yet — never block a paying guest
+    return prefix + String(Math.floor(100 + Math.random() * 900));
+  }
+}
+const maxNightsAllowed = () => Math.max(1, Number(S('maxNights')) || 3);
+
+$('toStep2').addEventListener('click', async () => {
   const err = $('formErr');
   const name = $('gName').value.trim(), phone = $('gPhone').value.trim(), email = $('gEmail').value.trim();
   const problems = [];
+  const todayIso = iso(new Date());
+  const maxN = maxNightsAllowed();
   if (!checkIn || !checkOut) problems.push('choose your check-in and check-out dates');
+  if (checkIn && checkIn < todayIso) problems.push('choose a check-in date from today onwards');
+  if (QUOTE && QUOTE.nights > maxN) problems.push('select up to ' + maxN + ' nights online (or contact us directly for longer stays)');
   if (name.length < 2) problems.push('enter your full name');
-  if (phoneDigits(phone).length < 10) problems.push('enter a valid phone number');
+  if (phoneDigits(phone).length < 10) problems.push('enter a valid 10-digit phone number');
   if (!emailOk(email)) problems.push('enter a valid email address');
   if (!QUOTE || !QUOTE.total) problems.push('we could not price those dates — please message us');
   if (problems.length) { err.innerHTML = 'Please ' + problems.join(', ') + '.'; err.hidden = false; return; }
   err.hidden = true;
-  BOOKING_REF = 'PH-' + new Date().getFullYear() + '-' + Math.random().toString(36).slice(2,6).toUpperCase();
+  const btn = $('toStep2');
+  btn.disabled = true;
+  BOOKING_REF = await nextBookingRef();
+  btn.disabled = false;
   rzpResult = null;
   renderMethods();
   step(2);

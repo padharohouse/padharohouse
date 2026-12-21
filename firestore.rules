@@ -202,6 +202,16 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
+    // Rolling counters for short sequential booking reference IDs (PH-26W001).
+    // Public may read and bump ONLY the integer `seq` field — no guest PII.
+    match /counters/{docId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['seq'])
+                            && request.resource.data.seq is int
+                            && request.resource.data.seq > 0;
+      allow delete: if false;
+    }
+
     // Anything not matched above is denied.
     match /{document=**} {
       allow read, write: if false;

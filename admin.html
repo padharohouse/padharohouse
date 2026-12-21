@@ -641,6 +641,7 @@
                 <div><label class="lbl">Check-out time</label><input class="inp" id="sCheckOut" placeholder="11:00 AM" /></div>
                 <div><label class="lbl">Base guests (included in rate)</label><input class="inp" type="number" min="1" max="10" id="sBaseGuests" placeholder="2" /></div>
                 <div><label class="lbl">Maximum guests</label><input class="inp" type="number" min="1" max="12" id="sMaxGuests" placeholder="4" /></div>
+                <div class="sm:col-span-2"><label class="lbl">Maximum nights per online booking (anti-spam cap)</label><input class="inp" type="number" min="1" max="30" id="sMaxNights" placeholder="3" /><p class="text-[11px] text-muted mt-1">Guests wanting more nights see a direct WhatsApp / Call / Email box. Default: <b>3</b>.</p></div>
               </div>
             </div>
 
@@ -1574,6 +1575,7 @@ const SITE_DEFAULTS = {
   checkOutTime: '11:00 AM',
   baseGuests: 2,
   maxGuests: 4,
+  maxNights: 3,
   googleAppsScriptWebhookUrl: '',
   addons: [
     { title:'Airport Pickup (Private AC Cab)', desc:'Comfortable transfer from Jaipur Airport straight to Amer Fort lane.', price:1400, active:false },
@@ -1640,6 +1642,7 @@ function paintSite(){
   $('sCheckOut').value = v('checkOutTime');
   $('sBaseGuests').value = v('baseGuests');
   $('sMaxGuests').value = v('maxGuests');
+  if ($('sMaxNights')) $('sMaxNights').value = v('maxNights') || 3;
   $('sWebhook').value = v('googleAppsScriptWebhookUrl');
   $('siteMeta').textContent = SITE.updatedBy ? ('Last saved by ' + SITE.updatedBy) : '';
 }
@@ -2074,6 +2077,7 @@ $('testUpload').addEventListener('click', async () => {
 $('saveSite').addEventListener('click', async () => {
   const base = Math.max(1, Number($('sBaseGuests').value) || 2);
   const max  = Math.max(base, Number($('sMaxGuests').value) || base);
+  const maxN = Math.max(1, Math.min(30, Number($('sMaxNights')?.value) || 3));
   const hook = $('sWebhook').value.trim();
   if (hook && !/^https:\/\/script\.google\.com\/.*\/exec$/.test(hook)) {
     toast('That webhook URL does not look like a /exec Apps Script URL'); return;
@@ -2138,7 +2142,7 @@ $('saveSite').addEventListener('click', async () => {
       mapLng: $('sLng').value.trim(),
       checkInTime: $('sCheckIn').value.trim(),
       checkOutTime: $('sCheckOut').value.trim(),
-      baseGuests: base, maxGuests: max,
+      baseGuests: base, maxGuests: max, maxNights: maxN,
       googleAppsScriptWebhookUrl: hook,
       updatedAt: serverTimestamp(), updatedBy: ME.email
     }, { merge:true });                    // merge keeps siteMode untouched
