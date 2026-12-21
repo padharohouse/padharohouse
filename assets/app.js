@@ -310,12 +310,15 @@
   }
 
   // listeners attached once, so a re-init never stacks duplicates
+  // Note: do NOT pause on hero mouseenter — hero fills 100% of the screen, so desktop cursors sit on it continuously
   const next = document.querySelector('.hero-arrow.next');
   const prev = document.querySelector('.hero-arrow.prev');
   if (next) next.addEventListener('click', () => go(i + 1, true));
   if (prev) prev.addEventListener('click', () => go(i - 1, true));
-  hero.addEventListener('mouseenter', () => clearInterval(timer));
-  hero.addEventListener('mouseleave', restart);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInterval(timer);
+    else restart();
+  });
   hero.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; }, { passive: true });
   hero.addEventListener('touchend', e => {
     const dx = e.changedTouches[0].screenX - touchX;
