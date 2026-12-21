@@ -122,6 +122,7 @@
       <a data-tab="site" data-perm="manageSettings"><i data-lucide="settings" class="w-4 h-4"></i> Site &amp; Brand</a>
       <a data-tab="payments" data-perm="manageSettings"><i data-lucide="wallet" class="w-4 h-4"></i> Payments</a>
       <a data-tab="promo" data-perm="manageSettings"><i data-lucide="megaphone" class="w-4 h-4"></i> Influencers &amp; Promo</a>
+      <a data-tab="reviews" data-perm="manageSettings"><i data-lucide="star" class="w-4 h-4"></i> Feedback &amp; Reviews</a>
       <a data-tab="analytics" data-perm="viewAnalytics"><i data-lucide="trending-up" class="w-4 h-4"></i> Analytics</a>
       <a data-tab="team" data-perm="manageTeam"><i data-lucide="users" class="w-4 h-4"></i> Team &amp; Roles</a>
     </nav>
@@ -807,6 +808,77 @@
             </div>
           </div>
         </div>
+
+        <!-- UTM / CAMPAIGN LINK BUILDER & CUSTOM WELCOME BANNER MANAGER -->
+        <div class="card p-5 mt-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-serif text-xl">Smart UTM Link Builder &amp; Welcome Banners</h3>
+              <p class="text-xs text-muted mt-0.5">Create tracked links for Instagram, WhatsApp, Pinterest, Facebook, YouTube &amp; Google Business — and control the exact welcome message shown to visitors from each link.</p>
+            </div>
+            <button class="btn btn-p text-xs" type="button" id="utmSaveAllBtn"><i data-lucide="save" class="w-4 h-4"></i> Save all links</button>
+          </div>
+          <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end bg-cream/70 p-4 rounded-xl border border-[#efe6da] mb-4">
+            <div>
+              <label class="lbl">Target page</label>
+              <select class="inp text-xs py-2" id="ulPage">
+                <option value="/">Homepage (/)</option>
+                <option value="/booking.html">Booking page</option>
+                <option value="/day-at-padharo.html">A Day at Padharo</option>
+                <option value="/blog.html">Travel Journal / Blogs</option>
+                <option value="/amer-fort.html">Amer Fort Guide</option>
+                <option value="/jaigarh-fort.html">Jaigarh Fort Guide</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Source (utm_source)</label>
+              <input class="inp text-xs py-2" id="ulSource" placeholder="instagram / whatsapp / pinterest" list="ulSrcList" />
+              <datalist id="ulSrcList"><option value="instagram"><option value="whatsapp"><option value="pinterest"><option value="facebook"><option value="youtube"><option value="google_bp"></datalist>
+            </div>
+            <div>
+              <label class="lbl">Campaign (optional)</label>
+              <input class="inp text-xs py-2" id="ulCamp" placeholder="e.g. bio, reel1, winter" />
+            </div>
+            <div class="lg:col-span-2">
+              <label class="lbl">Custom welcome banner message (optional)</label>
+              <div class="flex gap-2">
+                <input class="inp text-xs py-2 flex-1" id="ulMsg" placeholder="e.g. Welcome from Instagram! Book direct & save." />
+                <button class="btn btn-o text-xs whitespace-nowrap" type="button" id="ulAddBtn"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Create</button>
+              </div>
+            </div>
+          </div>
+          <div id="utmList" class="space-y-2"></div>
+          <p class="text-[11px] text-muted mt-2" id="utmEmpty">No custom UTM links yet — create one above and click <b>Copy</b> to paste into your bio or post.</p>
+        </div>
+      </section>
+
+      <!-- ============ FEEDBACK & REVIEWS ============ -->
+      <section data-panel="reviews" hidden>
+        <div class="grid lg:grid-cols-[1.2fr_1fr] gap-5 items-start">
+          <div class="card overflow-hidden">
+            <div class="p-4 border-b border-[#f1e9dd] flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="font-serif text-lg">Submitted Guest Feedback (Verify Queue)</h3>
+                <p class="text-xs text-muted">Reviews submitted from the website wait here until you verify &amp; approve them.</p>
+              </div>
+              <span class="bdg bdg-amber" id="rvPendCount">0 pending</span>
+            </div>
+            <div id="rvQueue" class="divide-y divide-[#f4ece1]"></div>
+            <div id="rvQueueEmpty" class="p-8 text-center text-sm text-muted">No guest-submitted feedback waiting right now.</div>
+          </div>
+
+          <div class="card p-5 space-y-3">
+            <h3 class="font-serif text-lg">How Review Verification Works</h3>
+            <ul class="text-xs text-muted space-y-2 leading-relaxed">
+              <li>• Every review a guest submits on <b>padharohouse.in</b> starts as <b>Pending</b> — never auto-published.</li>
+              <li>• Click <b>Verify &amp; Publish</b> only after confirming they actually stayed with you (protects Google trust &amp; authenticity).</li>
+              <li>• Use <b>Sample Draft Templates</b> in <b>Site &amp; Brand → Guest Reviews</b> to preview card layout — keep drafts hidden until replaced with real quotes.</li>
+            </ul>
+            <div class="pt-3 border-t border-[#efe6da]">
+              <button class="btn btn-g text-xs w-full justify-center" type="button" id="rvGoSite"><i data-lucide="settings" class="w-4 h-4"></i> Open Curated Reviews &amp; Google Link</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- ============ ANALYTICS ============ -->
@@ -1368,7 +1440,8 @@ const TITLES = {
   packages:['Packages','Curated experiences shown at booking'],
   site:['Site & Brand Settings','Everything on the public site, editable'],
   payments:['Payment Gateways','Which methods guests may use'],
-  promo:['Influencers & Promo','Referral campaigns and their return'],
+  promo:['Influencers & Promo','Referral campaigns, UTM links & banners'],
+  reviews:['Feedback & Reviews','Verify guest submissions & manage live ratings'],
   analytics:['Traffic Analytics','Where your visitors come from'],
   team:['Team & Roles','Console access']
 };
@@ -1384,6 +1457,7 @@ function show(tab){
   if (tab === 'analytics') renderAnalytics();
   if (tab === 'promo') renderReferrals();
   if (tab === 'team') { renderTeam(); renderAudit(); }
+  if (tab === 'reviews') loadReviewQueue();
   icons();
 }
 document.querySelectorAll('.side a').forEach(a => a.addEventListener('click', () => {
@@ -1674,6 +1748,8 @@ function paintSite(){
     ? SITE.blogs.map(b => ({ ...b, content: Array.isArray(b.content) ? b.content.slice() : String(b.content || '').split(/\n\s*\n/).filter(Boolean) }))
     : SITE_DEFAULTS.blogs.map(b => ({ ...b, content: b.content.slice() }));
   REVIEWS = Array.isArray(SITE.reviews) ? SITE.reviews.map(r => ({ ...r })) : [];
+  UTM_LINKS = Array.isArray(SITE.utmLinks) ? SITE.utmLinks.map(u => ({ ...u })) : [];
+  paintUtmLinks();
   ADDONS = Array.isArray(SITE.addons) && SITE.addons.length ? SITE.addons.map(a => ({ ...a })) : SITE_DEFAULTS.addons.map(a => ({ ...a }));
   OTAS = Array.isArray(SITE.otaChannels) && SITE.otaChannels.length ? SITE.otaChannels.map(o => ({ ...o })) : SITE_DEFAULTS.otaChannels.map(o => ({ ...o }));
   if ($('sGoogleRev')) $('sGoogleRev').value = SITE.googleReviewUrl || '';
@@ -1699,7 +1775,136 @@ function paintSite(){
 }
 
 /* ---------- hero photos / video / reels managers ---------- */
-let HERO_PHOTOS = [], REELS = [], HERO_VIDEO = '', HERO_MODE = 'photos', HERITAGE = [], BLOGS = [], REVIEWS = [], ADDONS = [], OTAS = [];
+let HERO_PHOTOS = [], REELS = [], HERO_VIDEO = '', HERO_MODE = 'photos', HERITAGE = [], BLOGS = [], REVIEWS = [], ADDONS = [], OTAS = [], UTM_LINKS = [];
+
+/* ---- Smart UTM Link Builder & Welcome Banners ---- */
+function buildUtmUrl(u){
+  const p = u.page || '/';
+  const qs = new URLSearchParams();
+  if (u.source) qs.set('utm_source', u.source.trim().toLowerCase());
+  if (u.campaign) qs.set('utm_campaign', u.campaign.trim().toLowerCase());
+  return 'https://padharohouse.in' + p + (qs.toString() ? '?' + qs.toString() : '');
+}
+function paintUtmLinks(){
+  const box = $('utmList'); if (!box) return;
+  $('utmEmpty').hidden = UTM_LINKS.length > 0;
+  box.innerHTML = UTM_LINKS.map((u, i) => {
+    const url = buildUtmUrl(u);
+    return `<div class="mm-row" style="align-items:center;flex-wrap:wrap;gap:.6rem">
+      <div class="mm-grow min-w-[220px]">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bdg ${u.active===false?'bdg-gray':'bdg-green'}">${esc(u.source||'custom')}</span>
+          ${u.campaign ? `<span class="bdg bdg-blue">${esc(u.campaign)}</span>` : ''}
+          <span class="text-[11px] font-mono text-muted break-all">${esc(url)}</span>
+        </div>
+        <input class="inp text-xs mt-1.5 py-1.5" data-umsg="${i}" placeholder="Welcome banner text (shown when visitor arrives via this link)" value="${esc(u.message||'')}" />
+      </div>
+      <div class="mm-btns">
+        <button class="btn btn-g text-xs" type="button" data-ucopy="${i}" title="Copy link"><i data-lucide="copy" class="w-4 h-4"></i> Copy</button>
+        <button class="btn btn-g" type="button" data-utog="${i}" title="Enable / disable banner"><i data-lucide="${u.active===false?'eye':'eye-off'}" class="w-4 h-4"></i></button>
+        <button class="btn btn-d" type="button" data-udel="${i}" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-umsg]').forEach(inp => inp.addEventListener('input', e => {
+    UTM_LINKS[+e.target.dataset.umsg].message = e.target.value;
+  }));
+  box.querySelectorAll('[data-ucopy]').forEach(b => b.addEventListener('click', () => {
+    const url = buildUtmUrl(UTM_LINKS[+b.dataset.ucopy]);
+    navigator.clipboard?.writeText(url).then(() => toast('Copied: ' + url)).catch(()=>{});
+  }));
+  box.querySelectorAll('[data-utog]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.utog; UTM_LINKS[i].active = UTM_LINKS[i].active === false; paintUtmLinks();
+  }));
+  box.querySelectorAll('[data-udel]').forEach(b => b.addEventListener('click', () => {
+    UTM_LINKS.splice(+b.dataset.udel, 1); paintUtmLinks();
+  }));
+  icons();
+}
+$('ulAddBtn')?.addEventListener('click', () => {
+  const source = ($('ulSource').value || '').trim().toLowerCase();
+  if (!source) { toast('Enter a source (e.g. instagram, whatsapp, pinterest)'); return; }
+  UTM_LINKS.unshift({
+    page: $('ulPage').value || '/',
+    source,
+    campaign: ($('ulCamp').value || '').trim().toLowerCase(),
+    message: ($('ulMsg').value || '').trim(),
+    active: true
+  });
+  $('ulSource').value = ''; $('ulCamp').value = ''; $('ulMsg').value = '';
+  paintUtmLinks(); toast('Link added — press Save all links');
+});
+$('utmSaveAllBtn')?.addEventListener('click', async () => {
+  try {
+    await setDoc(doc(db,'config','site_settings'), { utmLinks: UTM_LINKS, updatedAt: serverTimestamp(), updatedBy: ME.email }, { merge:true });
+    logAudit('SITE_SAVED','UTM links & banners'); toast('UTM links & welcome banners saved');
+  } catch (ex) { fail(ex, 'save UTM links'); }
+});
+
+/* ---- Live Incoming Guest Review Queue (verify before publish) ---- */
+let PENDING_REVIEWS = [];
+async function loadReviewQueue(){
+  if (!can('manageSettings')) return;
+  try {
+    const snap = await getDocs(query(collection(db,'reviews'), orderBy('createdAt','desc'), limit(50)));
+    PENDING_REVIEWS = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    paintReviewQueue();
+  } catch (ex) {
+    console.warn('review queue load failed', ex);
+  }
+}
+function paintReviewQueue(){
+  const box = $('rvQueue'); if (!box) return;
+  const pend = PENDING_REVIEWS.filter(r => r.status === 'pending').length;
+  if ($('rvPendCount')) $('rvPendCount').textContent = pend + ' pending';
+  $('rvQueueEmpty').hidden = PENDING_REVIEWS.length > 0;
+  box.innerHTML = PENDING_REVIEWS.map(r => {
+    const stars = '★'.repeat(Math.min(5, Math.max(1, Number(r.rating)||5)));
+    const stBadge = r.status === 'approved' ? '<span class="bdg bdg-green">Published</span>'
+                  : r.status === 'hidden'   ? '<span class="bdg bdg-gray">Hidden</span>'
+                  : '<span class="bdg bdg-amber">Pending verify</span>';
+    return `<div class="p-4 space-y-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div><b class="text-sm">${esc(r.name||'Guest')}</b> <span class="text-xs text-muted">${esc(r.city||'')}</span> <span class="text-gold text-xs ml-1">${stars}</span></div>
+        ${stBadge}
+      </div>
+      <p class="text-xs text-ink/90 leading-relaxed">${esc(r.text||'')}</p>
+      <div class="flex gap-2">
+        ${r.status !== 'approved' ? `<button class="btn btn-p text-xs py-1.5 px-3" type="button" data-rq-ok="${r.id}">Verify &amp; Publish</button>` : ''}
+        ${r.status !== 'hidden' ? `<button class="btn btn-g text-xs py-1.5 px-3" type="button" data-rq-hide="${r.id}">Hide</button>` : ''}
+        <button class="btn btn-d text-xs py-1.5 px-3" type="button" data-rq-del="${r.id}">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-rq-ok]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.rqOk, r = PENDING_REVIEWS.find(x => x.id === id); if (!r) return;
+    try {
+      await updateDoc(doc(db,'reviews',id), { status:'approved', active:true, approvedBy:ME.email, approvedAt:serverTimestamp() });
+      // also add to curated site_settings.reviews so homepage shows it immediately
+      if (!REVIEWS.some(x => x.srcId === id)) {
+        REVIEWS.unshift({ srcId:id, name:r.name, city:r.city||'', rating:Number(r.rating)||5, date:new Date().toLocaleDateString('en-IN',{month:'short',year:'numeric'}), text:r.text, active:true });
+        await setDoc(doc(db,'config','site_settings'), { reviews: REVIEWS }, { merge:true });
+        paintReviews();
+      }
+      toast('Review verified & published live!'); loadReviewQueue();
+    } catch (ex) { fail(ex, 'publish review'); }
+  }));
+  box.querySelectorAll('[data-rq-hide]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.rqHide;
+    try {
+      await updateDoc(doc(db,'reviews',id), { status:'hidden', active:false });
+      toast('Review hidden'); loadReviewQueue();
+    } catch (ex) { fail(ex, 'hide review'); }
+  }));
+  box.querySelectorAll('[data-rq-del]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.rqDel;
+    const ok = await phConfirm({ title:'Delete this review?', body:'Remove this submitted review permanently from the queue?', okText:'Delete', danger:true });
+    if (!ok) return;
+    try { await deleteDoc(doc(db,'reviews',id)); toast('Deleted'); loadReviewQueue(); }
+    catch (ex) { fail(ex, 'delete review'); }
+  }));
+}
+$('rvGoSite')?.addEventListener('click', () => show('site'));
 
 function paintAddons(){
   const box = $('adList'); if (!box) return;
@@ -2183,6 +2388,7 @@ $('saveSite').addEventListener('click', async () => {
         active: a.active === true
       })),
       otaChannels: OTAS,
+      utmLinks: UTM_LINKS,
       cloudinaryCloudName: $('sCloudName').value.trim(),
       cloudinaryUploadPreset: $('sCloudPreset').value.trim(),
       whatsappNumber: $('sWa').value.replace(/\D/g,''),

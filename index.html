@@ -627,6 +627,29 @@
           <a id="googleRevLink" href="https://www.google.com/maps/search/?api=1&query=26.987683983961603,75.8550010443521" target="_blank" rel="noopener" class="btn btn-outline text-sm"><i data-lucide="star" class="w-4 h-4"></i> View on Google</a>
         </div>
       </div>
+
+      <!-- Real Guest Feedback Submission Form (pending Admin verification) -->
+      <details class="max-w-xl mx-auto mt-8 bg-white rounded-2xl border border-[#efe6da] overflow-hidden">
+        <summary class="px-6 py-4 font-serif text-base text-center cursor-pointer text-terra hover:bg-cream transition">Stayed with us? Share your feedback ★</summary>
+        <form id="revForm" class="p-6 pt-2 space-y-3 border-t border-[#f4ece1]">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2 text-sm" id="rvName" placeholder="Your name *" required />
+            <input class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2 text-sm" id="rvCity" placeholder="Your city (e.g. Delhi)" />
+          </div>
+          <select class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2 text-sm" id="rvRating">
+            <option value="5">★★★★★ (5 / 5) — Loved it</option>
+            <option value="4">★★★★ (4 / 5) — Very good</option>
+            <option value="3">★★★ (3 / 5) — Good</option>
+            <option value="2">★★ (2 / 5) — Fair</option>
+            <option value="1">★ (1 / 5) — Needs improvement</option>
+          </select>
+          <textarea class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2 text-sm" rows="3" id="rvText" placeholder="How was your stay at Padharo House?" required></textarea>
+          <div id="rvErr" class="text-xs text-[#a12626]" hidden></div>
+          <button type="submit" class="btn btn-primary text-sm w-full justify-center" id="rvBtn">Submit Feedback</button>
+          <p class="text-[11px] text-muted text-center">Reviews are verified by our team before appearing publicly.</p>
+        </form>
+        <div id="rvDone" class="p-6 text-center text-sm text-[#1f7a43] font-semibold" hidden>Khamma Ghani! Thank you for sharing your feedback — our team will verify and publish it soon. 🙏</div>
+      </details>
     </div>
   </section>
 
@@ -1035,11 +1058,57 @@
     if (db) {
       onSnapshot(doc(db, 'config', 'site_settings'), snap => {
         SITE = { ...SITE_FALLBACK, ...(snap.exists() ? snap.data() : {}) };
-        applySite(); renderReels(); renderHeritage(); renderReviews();
+        applySite(); renderReels(); renderHeritage(); renderReviews(); applyUtmBanner();
       }, e => console.warn('site settings listen failed', e));
     } else {
-      applySite(); renderReels(); renderHeritage(); renderReviews();
+      applySite(); renderReels(); renderHeritage(); renderReviews(); applyUtmBanner();
     }
+
+    /* ---- Dynamic UTM Welcome Banner (controlled from Admin -> Influencers & Promo) ---- */
+    function applyUtmBanner(){
+      const links = Array.isArray(SITE.utmLinks) ? SITE.utmLinks : [];
+      if (!utm && !ref) return;
+      const camp = (params.get('utm_campaign') || '').toLowerCase();
+      const match = links.find(u => u && u.active !== false && u.message &&
+        String(u.source||'').toLowerCase() === utm &&
+        (!u.campaign || String(u.campaign).toLowerCase() === camp));
+      if (!match) return;
+      const b = document.getElementById('igBanner');
+      const span = b?.querySelector('span');
+      if (b && span) {
+        span.textContent = match.message;
+        b.style.display = 'block';
+        document.body.classList.add('has-ig');
+      }
+    }
+
+    /* ---- Guest Review Submission -> Firestore reviews (pending verification) ---- */
+    const revForm = document.getElementById('revForm');
+    if (revForm) revForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = document.getElementById('rvErr'), btn = document.getElementById('rvBtn');
+      const name = document.getElementById('rvName').value.trim();
+      const city = document.getElementById('rvCity').value.trim();
+      const rating = Math.min(5, Math.max(1, Number(document.getElementById('rvRating').value) || 5));
+      const text = document.getElementById('rvText').value.trim();
+      if (name.length < 2 || text.length < 10) {
+        err.textContent = 'Please enter your name and at least a short sentence about your stay.';
+        err.hidden = false; return;
+      }
+      err.hidden = true; btn.disabled = true; btn.textContent = 'Submitting…';
+      try {
+        await addDoc(collection(db, 'reviews'), {
+          name, city, rating, text,
+          status: 'pending', active: false,
+          createdAt: serverTimestamp()
+        });
+        revForm.hidden = true;
+        document.getElementById('rvDone').hidden = false;
+      } catch (ex) {
+        err.textContent = 'Could not submit just now — please try again shortly.';
+        err.hidden = false; btn.disabled = false; btn.textContent = 'Submit Feedback';
+      }
+    });
 
     /* ---- Quick Book Bar default dates (tomorrow -> day after) ---- */
     (function initQuickBook(){

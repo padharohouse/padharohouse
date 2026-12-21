@@ -212,6 +212,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Guest feedback / reviews: visitors may submit ONLY as pending/inactive
+    // (must be verified & approved in Admin -> Feedback & Reviews before going live).
+    match /reviews/{docId} {
+      allow create: if request.resource.data.status == 'pending'
+                    && request.resource.data.active == false
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 1
+                    && request.resource.data.name.size() < 100
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() >= 10
+                    && request.resource.data.text.size() < 1500
+                    && request.resource.data.rating is int
+                    && request.resource.data.rating >= 1
+                    && request.resource.data.rating <= 5;
+      allow read, update, delete: if hasPerm('manageSettings');
+    }
+
     // Anything not matched above is denied.
     match /{document=**} {
       allow read, write: if false;
