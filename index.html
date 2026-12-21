@@ -72,114 +72,23 @@
     @keyframes loaderFail{to{opacity:0;visibility:hidden;pointer-events:none;}}
     /* content eases in beneath the lifting curtain — opacity ONLY so position:fixed never breaks */
     @keyframes contentIn{from{opacity:0}to{opacity:1}}
-    body.booted #live,body.booted #openingSoon{animation:contentIn .65s ease;}
+    body.booted #live{animation:contentIn .65s ease;}
     @media (prefers-reduced-motion:reduce){
       #loader,#loader .ldr-in,#loader .ldr-bar i{animation:none!important;transition:opacity .3s ease!important;}
       #loader.hide{opacity:0;transform:none;}
-      body.booted #live,body.booted #openingSoon{animation:none!important;}
+      body.booted #live{animation:none!important;}
     }
 
     /* instagram welcome banner */
     #igBanner{position:fixed;top:0;left:0;right:0;z-index:60;}
     .ig-grad{background:linear-gradient(90deg,#C0923B 0%,#A0472A 55%,#853a22 100%);}
     body.has-ig .site-header{top:44px;}
-    body.has-ig #openingSoon{padding-top:44px;}
 
     /* heritage circle cards */
     .heritage-card{transition:transform .25s ease, box-shadow .25s ease;}
     .heritage-card:hover{transform:translateY(-5px);box-shadow:0 24px 44px -26px rgba(43,38,32,.5);}
     .heritage-ico{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:9999px;background:#FBF6EE;color:#A0472A;}
 
-    /* opening soon layout */
-    #openingSoon{min-height:100vh;min-height:100svh;background:
-      radial-gradient(1200px 600px at 50% -5%, #fffaf2 0%, rgba(255,250,242,0) 60%),
-      linear-gradient(180deg,#FBF6EE 0%, #F6ECDC 100%);
-      display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden;}
-    .os-corner{position:absolute;width:clamp(140px,32vw,320px);opacity:.14;pointer-events:none;}
-    .os-tr{top:0;right:0}.os-bl{bottom:0;left:0;transform:scale(-1,-1)}
-
-    /* opening soon — outline "ghost" typography */
-    .os-ghost{font-family:'Playfair Display',Georgia,serif;font-weight:600;text-transform:uppercase;
-      font-size:clamp(1.75rem,7.6vw,3.6rem);line-height:1.05;letter-spacing:.12em;
-      color:transparent;-webkit-text-stroke:1.2px var(--terra);max-width:100%;
-      animation-name:ghostIn, strokeGlow;
-      animation-duration:1.7s, 7s;
-      animation-timing-function:cubic-bezier(.16,.84,.26,1), ease-in-out;
-      animation-delay:.38s, 2.4s;
-      animation-iteration-count:1, infinite;
-      animation-fill-mode:both, none;}
-    /* if a browser can't stroke text, fall back to solid terracotta */
-    @supports not ((-webkit-text-stroke:1px #000) or (text-stroke:1px #000)){
-      .os-ghost{color:var(--terra);}
-    }
-    .os-hi{font-family:'Noto Serif Devanagari',serif;color:var(--terra);
-      font-size:clamp(1.1rem,3.8vw,1.45rem);letter-spacing:.06em;}
-    @keyframes ghostIn{from{opacity:0;letter-spacing:.38em;transform:translateY(14px)}to{opacity:1;transform:none}}
-    @keyframes strokeGlow{0%,100%{-webkit-text-stroke-color:var(--terra)}50%{-webkit-text-stroke-color:var(--gold)}}
-
-    /* sequenced entrance for every element on the landing page */
-    .os-el{animation:osIn 1.05s cubic-bezier(.16,.84,.26,1) both;animation-delay:var(--d,0s);}
-    @keyframes osIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-
-    /* hairline that draws itself under the wordmark */
-    .os-rule{height:1px;width:0;background:linear-gradient(90deg,transparent,var(--gold),transparent);
-      animation:ruleDraw 1.5s .9s cubic-bezier(.16,.84,.26,1) both;}
-    @keyframes ruleDraw{to{width:min(300px,68vw)}}
-
-    /* slow breathing glow behind the logo */
-    .os-logo{position:relative;}
-    .os-logo::before{content:'';position:absolute;inset:-22% -16%;border-radius:50%;
-      background:radial-gradient(circle,rgba(192,146,59,.22),rgba(192,146,59,0) 68%);
-      animation:breathe 7s ease-in-out infinite;}
-    @keyframes breathe{0%,100%{opacity:.45;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
-
-    /* minimal text chips */
-    .os-chip{background:rgba(255,255,255,.62);border:1px solid #e8dcc9;border-radius:.75rem;
-      padding:.8rem .6rem;letter-spacing:.02em;transition:border-color .3s ease, transform .3s ease;}
-    .os-chip:hover{border-color:var(--gold);transform:translateY(-2px);}
-
-    /* mandala corners drift very slowly (bottom-left keeps its mirror flip) */
-    .os-corner{animation:cornerFloat 16s ease-in-out infinite;}
-    .os-bl{animation-name:cornerFloatFlip;animation-delay:-8s;}
-    @keyframes cornerFloat{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(-12px,12px,0) rotate(-2.5deg)}}
-    @keyframes cornerFloatFlip{0%,100%{transform:scale(-1,-1) translate3d(0,0,0)}50%{transform:scale(-1,-1) translate3d(-12px,12px,0) rotate(-2.5deg)}}
-
-    @media (prefers-reduced-motion:reduce){
-      .os-ghost,.os-hi,.os-el,.os-rule,.os-corner,.os-bl,.os-logo::before{animation:none!important;}
-      .os-ghost{opacity:1;letter-spacing:.12em;}
-      .os-el{opacity:1;transform:none;}
-      .os-rule{width:min(300px,68vw);}
-    }
-
-    /* the floating WhatsApp pill is replaced by the sticky bar on phones */
-    @media (max-width:767px){ .wa-float{display:none!important;} }
-
-    /* ---- launch phase: outline "Opening Soon" at the foot of the hero slider ----
-       Remove this block, the .hero-launch class and the .hero-soon-wrap markup
-       when the launch phase is over. */
-    .hero-launch{padding-bottom:124px;}
-    .hero-soon-wrap{position:absolute;left:0;right:0;bottom:56px;z-index:20;pointer-events:none;}
-    .hero-soon{display:flex;align-items:baseline;gap:.3em;
-      font-family:'Playfair Display',Georgia,serif;font-weight:600;text-transform:uppercase;
-      letter-spacing:.14em;line-height:1;font-size:clamp(1.65rem,5.2vw,4rem);
-      color:transparent;-webkit-text-stroke:1.1px rgba(255,255,255,.88);
-      animation:soonGlow 8s ease-in-out 2.2s infinite;}
-    @supports not ((-webkit-text-stroke:1px #000) or (text-stroke:1px #000)){
-      .hero-soon{color:rgba(255,255,255,.92);}
-    }
-    .hero-soon span{animation:soonIn 1.4s cubic-bezier(.16,.84,.26,1) both;}
-    .hero-soon span:nth-child(2){animation-delay:.16s;}
-    @keyframes soonIn{from{opacity:0;letter-spacing:.44em;transform:translateY(16px)}to{opacity:1;transform:none}}
-    @keyframes soonGlow{0%,100%{-webkit-text-stroke-color:rgba(255,255,255,.88)}50%{-webkit-text-stroke-color:rgba(192,146,59,.95)}}
-    /* phones: stack to two lines. wide screens: one line. */
-    @media (max-width:767px){
-      .hero-launch{padding-bottom:158px;}
-      .hero-soon-wrap{bottom:64px;}
-      .hero-soon{flex-direction:column;gap:.04em;}
-    }
-    @media (prefers-reduced-motion:reduce){
-      .hero-soon,.hero-soon span{animation:none!important;opacity:1;letter-spacing:.14em;}
-    }
   </style>
 
   <!-- Local SEO: LodgingBusiness structured data -->
@@ -304,87 +213,6 @@
       <button id="igClose" class="absolute right-3 top-1/2 -translate-y-1/2 opacity-80 hover:opacity-100" aria-label="Dismiss">✕</button>
     </div>
   </div>
-
-  <!-- ============ OPENING SOON LAYOUT (shown when siteMode='opening_soon') ============ -->
-  <section id="openingSoon" style="display:none">
-    <img class="os-corner os-tr" src="assets/mandala.png" alt="" aria-hidden="true" />
-    <img class="os-corner os-bl" src="assets/mandala.png" alt="" aria-hidden="true" />
-    <div class="relative z-10 w-full max-w-2xl mx-auto px-6 my-auto py-16 flex flex-col items-center">
-
-      <div class="os-logo os-el" style="--d:.15s">
-        <img src="assets/brandmark.png" alt="Padharo House" class="w-[clamp(180px,40vw,290px)] relative" />
-      </div>
-
-      <div class="mt-9 flex flex-col items-center gap-3">
-        <div class="os-ghost">Opening&nbsp;Soon</div>
-        <div class="os-hi os-el" style="--d:.72s">जल्द ही</div>
-      </div>
-
-      <div class="os-rule mt-7"></div>
-
-      <h1 class="font-serif text-terradark mt-7 leading-[1.12] os-el" style="font-size:clamp(1.9rem,5.5vw,3rem);--d:1.05s">A New Beginning,<br/>A Dream Come True</h1>
-      <p class="font-serif italic text-terra mt-3 os-el" style="font-size:clamp(1.05rem,3vw,1.4rem);--d:1.2s">Introducing Padharo House — Where Heritage Meets Hospitality</p>
-      <p class="text-muted leading-relaxed mt-5 max-w-xl os-el" style="font-size:clamp(1rem,2.6vw,1.1rem);--d:1.35s">
-        My very first Airbnb venture, nestled in the heritage charm of Jaipur, right opposite the magnificent
-        Amer Fort. An exclusive, private heritage stay with panoramic Jaigarh Fort ramparts.
-      </p>
-
-      <div class="grid sm:grid-cols-3 gap-3 mt-9 w-full text-sm">
-        <div class="os-chip os-el" style="--d:1.5s">50 m to Amer Fort</div>
-        <div class="os-chip os-el" style="--d:1.6s">Jaigarh Fort view</div>
-        <div class="os-chip os-el" style="--d:1.7s">Heritage gems &#8804; 4 km</div>
-      </div>
-
-      <div class="flex flex-wrap gap-3 justify-center mt-9 os-el" style="--d:1.85s">
-        <a data-insta href="https://www.instagram.com/padharo_house" target="_blank" rel="noopener" class="btn btn-primary"><svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Follow @padharo_house</a>
-      </div>
-      <div class="flex flex-wrap gap-3 justify-center mt-3 os-el" style="--d:1.97s">
-        <a data-wa href="https://wa.me/919461884005" target="_blank" rel="noopener" class="btn btn-outline text-sm"><i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp</a>
-        <a data-map href="https://www.google.com/maps/search/?api=1&query=26.987683983961603,75.8550010443521" target="_blank" rel="noopener" class="btn btn-outline text-sm"><i data-lucide="map-pin" class="w-4 h-4"></i> Google Maps</a>
-      </div>
-
-      <div class="mt-11 text-xs text-muted os-el" style="--d:2.1s">Amer, Jaipur, Rajasthan &middot; Opposite the Amer Fort &middot; &copy; 2026 Padharo House</div>
-    </div>
-
-    <!-- reels showcase (opening soon view) -->
-    <div class="relative z-10 w-full max-w-6xl mx-auto px-5 pb-16 os-el" style="--d:2.25s">
-      <div class="text-center mb-8">
-        <div class="eyebrow mb-3">Watch Our Heritage Journey</div>
-        <h2 class="font-serif text-2xl md:text-3xl text-terradark">Inside Padharo House</h2>
-        <a data-insta href="https://www.instagram.com/padharo_house" target="_blank" rel="noopener"
-           class="inline-flex items-center gap-1.5 text-sm text-terra font-semibold mt-2 hover:underline">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> @padharo_house
-        </a>
-      </div>
-      <div class="reels-rail" id="reelsRailOS"></div>
-    </div>
-
-    <!-- launch waitlist -->
-    <div class="relative z-10 w-full max-w-lg mx-auto px-5 pb-20 os-el" style="--d:2.4s" id="waitlist">
-      <div class="bg-white/80 border border-[#e8dcc9] rounded-2xl p-6 md:p-7 text-left backdrop-blur">
-        <div class="text-center mb-5">
-          <div class="eyebrow mb-2">Launch Waitlist</div>
-          <h3 class="font-serif text-xl text-terradark">Be among our first guests</h3>
-          <p class="text-xs text-muted mt-1.5">Leave your details and we will contact you the moment bookings open.</p>
-        </div>
-        <form id="waitForm" class="space-y-3">
-          <div class="grid sm:grid-cols-2 gap-3">
-            <input class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2.5 text-sm" id="wName" placeholder="Your name *" autocomplete="name" required />
-            <input class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2.5 text-sm" id="wPhone" placeholder="WhatsApp number *" inputmode="tel" autocomplete="tel" required />
-          </div>
-          <input class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2.5 text-sm" id="wEmail" type="email" placeholder="Email (optional)" autocomplete="email" />
-          <input class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2.5 text-sm" id="wDates" placeholder="Rough dates you have in mind" />
-          <div id="waitErr" class="text-xs text-[#a12626] bg-[#fdeaea] rounded-lg px-3 py-2" hidden></div>
-          <button type="submit" class="btn btn-primary w-full justify-center" id="waitBtn">Join the waitlist</button>
-        </form>
-        <div id="waitDone" class="text-center py-4" hidden>
-          <div class="text-3xl mb-2">🙏</div>
-          <h4 class="font-serif text-lg text-terradark">Khamma Ghani!</h4>
-          <p class="text-xs text-muted mt-1">You are on the list — we will be in touch very soon.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- ============ LIVE HOMEPAGE (shown when siteMode='live' / default) ============ -->
   <div id="live">
@@ -850,7 +678,7 @@
     </div>
   </section>
 
-  <!-- enquiry / waitlist -->
+  <!-- enquiry -->
   <section id="enquire" class="py-20 md:py-28 bg-cream raja-sec raja-enquire">
     <div class="max-w-2xl mx-auto px-5">
       <div class="text-center mb-10 reveal">
@@ -1033,7 +861,6 @@
     const ref = (params.get("ref") || "").toLowerCase();
 
     const loaderEl = document.getElementById("loader");
-    const osEl = document.getElementById("openingSoon");
     const liveEl = document.getElementById("live");
     let resolved = false, db = null;
 
@@ -1050,19 +877,13 @@
       }, wait);
     }
     function refreshIcons(){ if(window.lucide) try{ window.lucide.createIcons(); }catch(e){} }
-    /* Launch phase: the domain shows the full homepage, which carries the
-       outline "Opening Soon" statement at the foot of the hero slider.
-       The standalone full-screen launch page is still available on demand via
-       Firestore config/site_settings.siteMode = "opening_soon", or ?mode=opening_soon. */
     function resolveMode(fsMode){
       if (isPreview) return "live";
       if (forcedMode === "opening_soon" || forcedMode === "live") return forcedMode;
       return fsMode === "opening_soon" ? "opening_soon" : "live";
     }
-    function applyMode(mode){
-      const live = mode !== "opening_soon";
-      liveEl.style.display = live ? "" : "none";
-      osEl.style.display = live ? "none" : "flex";
+    function applyMode(){
+      if (liveEl) liveEl.style.display = "";
       resolved = true;
       hideLoader();
       refreshIcons();
@@ -1401,7 +1222,7 @@
         // never let a bad reel blank the whole section
         console.warn('reels render failed, showing fallback', e);
         const insta = S('instagramUrl') || 'https://www.instagram.com/padharo_house';
-        ['reelsRail','reelsRailOS'].forEach(id => {
+        ['reelsRail'].forEach(id => {
           const rail = document.getElementById(id);
           if (rail && !rail.children.length) {
             rail.innerHTML = FALLBACK_REELS.map(r =>
@@ -1422,17 +1243,15 @@
       const list = ordered.length ? ordered : FALLBACK_REELS;
       const insta = S('instagramUrl') || 'https://www.instagram.com/padharo_house';
       const fallbackPosters = ['padharo-house-amer-fort-view-swing','padharo-house-amber-suite-arched-bedroom','padharo-house-jharokha-lounge-fort-view','padharo-house-heritage-dining-skylight','padharo-house-heritage-lounge-jhula','padharo-house-skylight-chandelier','padharo-house-heritage-king-bedroom','padharo-house-suite-window-nook-bed'];
-      ['reelsRail', 'reelsRailOS'].forEach(id => {
+      ['reelsRail'].forEach(id => {
         const rail = document.getElementById(id);
         if (!rail) return;
-        const openingSoon = id === 'reelsRailOS';
+        const openingSoon = false;
         rail.innerHTML = list.slice(0, 8).map((r, i) => {
           const cap = esc(r.caption || '');
-          const ctaText = esc(r.cta || (openingSoon ? 'Claim launch offer' : 'Book this view'));
+          const ctaText = esc(r.cta || 'Book this view');
           const poster = esc(r.poster || ('assets/img/' + fallbackPosters[i % 8] + '.jpg'));
-          const cta = openingSoon
-            ? `<a class="rcard-cta" href="#waitlist" data-scroll>${ctaText} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>`
-            : `<a class="rcard-cta" href="booking.html">${ctaText} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>`;
+          const cta = `<a class="rcard-cta" href="booking.html">${ctaText} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>`;
           let media, tag = '';
           if (r.type === 'video') {
             media = `<video src="${esc(r.url)}" poster="${poster}" muted loop playsinline preload="metadata" class="w-full h-full object-cover"></video>
@@ -1502,40 +1321,6 @@
     document.getElementById('reelModalClose')?.addEventListener('click', closeReelModal);
     document.getElementById('reelModal')?.addEventListener('click', e => { if (e.target.id === 'reelModal') closeReelModal(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReelModal(); });
-
-    /* ---- launch waitlist (opening soon view) ---- */
-    const waitForm = document.getElementById('waitForm');
-    if (waitForm) waitForm.addEventListener('submit', async e => {
-      e.preventDefault();
-      const err = document.getElementById('waitErr'), btn = document.getElementById('waitBtn');
-      const name = document.getElementById('wName').value.trim();
-      const phone = document.getElementById('wPhone').value.trim();
-      const email = document.getElementById('wEmail').value.trim();
-      const dates = document.getElementById('wDates').value.trim();
-      if (name.length < 2 || phone.replace(/\D/g,'').length < 10) {
-        err.textContent = 'Please enter your name and a valid phone number.'; err.hidden = false; return;
-      }
-      err.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
-      try {
-        await addDoc(collection(db, 'leads'), {
-          name, phone, email, dates, message: 'Launch waitlist',
-          source: utm || ref || 'waitlist',
-          createdAt: serverTimestamp(), dispatch: {}
-        });
-      } catch (ex) {
-        console.error('waitlist save failed', ex);
-        err.innerHTML = 'Could not send that — please <a class="underline font-semibold" href="' +
-          waLink('Khamma Ghani! Please add me to the Padharo House launch waitlist.' + (dates ? ' Dates: ' + dates : '')) +
-          '" target="_blank" rel="noopener">message us on WhatsApp</a> instead.';
-        err.hidden = false; btn.disabled = false; btn.textContent = 'Join the waitlist';
-        return;
-      }
-      sendWebhook({ type:'ENQUIRY', guestName:name, phone, email, dates, message:'Launch waitlist',
-                    mapLink: mapLink(), hostEmail: S('email'), hostPhone: S('displayPhone') });
-      waitForm.hidden = true;
-      document.getElementById('waitDone').hidden = false;
-      refreshIcons();
-    });
 
     /* initial paint — fallback cards show even before Firestore answers */
     renderReels();
