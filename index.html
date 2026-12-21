@@ -98,8 +98,11 @@
     "@type":"LodgingBusiness",
     "@id":"https://padharohouse.in",
     "name":"Padharo House",
+    "legalName":"Padharo House",
+    "taxID":"08BEPPG3869F1Z4",
     "alternateName":["Padharo House Amer","Padharo House Jaipur","Padharo House — Boutique Heritage Homestay","padharohouse.in"],
-    "description":"Padharo House is an exclusive single-suite boutique heritage homestay 50 metres from Amer Fort with panoramic Jaigarh Fort views, carved hanging swing lounge and skylight dining in Amer, Jaipur, Rajasthan.",
+    "disambiguatingDescription":"The official luxury single-suite boutique heritage homestay at Opposite Amer Fort, Amer, Jaipur 302028 (padharohouse.in). Distinct from unrelated budget guesthouses sharing a similar name on other booking platforms.",
+    "description":"Padharo House is an exclusive single-suite luxury boutique heritage homestay 50 metres from Amer Fort with panoramic Jaigarh Fort views, carved hanging swing lounge and skylight dining in Amer, Jaipur, Rajasthan.",
     "url":"https://padharohouse.in",
     "image":[
       "https://padharohouse.in/assets/og.jpg",
@@ -111,7 +114,8 @@
     "logo":"https://padharohouse.in/assets/brandmark.png",
     "telephone":"+919461884005",
     "email":"padharohouse@gmail.com",
-    "priceRange":"₹₹",
+    "priceRange":"₹₹₹",
+    "potentialAction":{"@type":"ReserveAction","target":"https://padharohouse.in/booking.html","name":"Book Padharo House Direct"},
     "currenciesAccepted":"INR",
     "checkinTime":"14:00",
     "checkoutTime":"11:00",
@@ -581,8 +585,8 @@
         <div class="eyebrow mb-3">Your Host</div>
         <h2 class="font-serif text-3xl md:text-4xl mb-5">A dream, lovingly opened for you</h2>
         <p class="text-muted leading-relaxed mb-4">
-          Khamma Ghani, and welcome. Padharo House is my <b class="text-ink">very first Airbnb venture</b> —
-          a dream I have nurtured right here in the heritage charm of Amer, directly opposite the magnificent Amer Fort.
+          Khamma Ghani, and welcome. Padharo House is my <b class="text-ink">signature boutique heritage homestay</b> —
+          a dream I have crafted right here in the heritage charm of Amer, directly opposite the magnificent Amer Fort.
         </p>
         <p class="text-muted leading-relaxed mb-4">
           I have poured my heart into one exclusive, private suite — where you wake to the ramparts of Jaigarh Fort
@@ -1246,7 +1250,6 @@
       ['reelsRail'].forEach(id => {
         const rail = document.getElementById(id);
         if (!rail) return;
-        const openingSoon = false;
         rail.innerHTML = list.slice(0, 8).map((r, i) => {
           const cap = esc(r.caption || '');
           const ctaText = esc(r.cta || 'Book this view');
@@ -1302,10 +1305,6 @@
           v.addEventListener('mouseenter', () => { v.play().catch(()=>{}); });
           v.addEventListener('mouseleave', () => { v.pause(); });
         });
-        rail.querySelectorAll('[data-scroll]').forEach(a => a.addEventListener('click', e => {
-          e.preventDefault();
-          document.getElementById('waitlist')?.scrollIntoView({ behavior:'smooth', block:'center' });
-        }));
       });
       refreshIcons();
     }
