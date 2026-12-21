@@ -39,7 +39,7 @@
       fontFamily: { serif:['"Playfair Display"','serif'], sans:['Inter','sans-serif'] }
     }}};
   </script>
-  <link rel="stylesheet" href="assets/styles.css?v=20261220" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261222" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -590,6 +590,7 @@ function buildPicker(){
   const disable = Array.from(BLOCKED);
   if (fp) { fp.set('disable', disable); return; }
   $('calLoad').hidden = true;
+  $('calLoad').style.display = 'none';
   $('dates').classList.remove('hidden');
   fp = flatpickr('#dates', {
     mode: 'range', inline: true, minDate: 'today', dateFormat: 'Y-m-d',

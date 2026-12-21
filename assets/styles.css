@@ -10,6 +10,7 @@
 
 html{scroll-behavior:smooth; overflow-x:clip;}
 body{font-family:'Inter',system-ui,sans-serif; color:var(--ink); background:#fff; -webkit-font-smoothing:antialiased; overflow-x:clip;}
+[hidden]{display:none!important;}
 img,video{max-width:100%;}
 h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
 
