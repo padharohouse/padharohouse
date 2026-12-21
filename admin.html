@@ -209,6 +209,10 @@
             <button data-sub="active">Active Stays</button>
             <button data-sub="past">Past Track Record</button>
           </div>
+          <div class="relative flex-1 min-w-[200px] max-w-sm">
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input class="inp pl-9 py-2 text-sm" id="bkSearch" placeholder="Search Booking ID, phone, name or UTR…" />
+          </div>
           <button class="btn btn-p ml-auto" id="addBooking" data-perm="editBookings"><i data-lucide="plus" class="w-4 h-4"></i> Add booking</button>
         </div>
 
@@ -950,12 +954,37 @@
 
         <!-- audit log -->
         <div class="card overflow-hidden">
-          <div class="p-4 border-b border-[#f1e9dd] flex items-center justify-between">
-            <div>
-              <h3 class="font-serif text-lg">Team activity audit log</h3>
-              <p class="text-xs text-muted">Live record of sign-ins and every change made in this console.</p>
+          <div class="p-4 border-b border-[#f1e9dd] space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-serif text-lg">Team activity audit log</h3>
+                <p class="text-xs text-muted">Live record of sign-ins and every change made in this console.</p>
+              </div>
+              <i data-lucide="history" class="w-5 h-5 text-terra"></i>
             </div>
-            <i data-lucide="history" class="w-5 h-5 text-terra"></i>
+            <div class="flex flex-wrap items-end gap-2.5">
+              <div class="flex-1 min-w-[180px]">
+                <label class="lbl">Search</label>
+                <input class="inp text-xs py-1.5" id="audSearch" placeholder="Name, action or detail…" />
+              </div>
+              <div>
+                <label class="lbl">Time</label>
+                <select class="inp text-xs py-1.5" id="audRange" style="width:auto">
+                  <option value="all" selected>All time</option>
+                  <option value="today">Today</option>
+                  <option value="7">Last 7 days</option>
+                  <option value="30">Last 30 days</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl">Show</label>
+                <select class="inp text-xs py-1.5" id="audSize" style="width:auto">
+                  <option value="10" selected>10</option>
+                  <option value="30">30</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table>
@@ -963,12 +992,34 @@
               <tbody id="auditBody"></tbody>
             </table>
           </div>
-          <div id="auditEmpty" class="p-10 text-center text-sm text-muted" hidden>No activity recorded yet.</div>
+          <div id="auditEmpty" class="p-10 text-center text-sm text-muted" hidden>No activity matches those filters.</div>
+          <div class="p-3 border-t border-[#f1e9dd] flex items-center justify-between gap-3">
+            <span class="text-xs text-muted" id="audInfo">—</span>
+            <div class="flex gap-2">
+              <button class="btn btn-g text-xs" type="button" id="audPrev" disabled><i data-lucide="chevron-left" class="w-4 h-4"></i> Prev</button>
+              <button class="btn btn-g text-xs" type="button" id="audNext" disabled>Next <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
         </div>
       </section>
 
     </div>
   </main>
+</div>
+
+<!-- ================= BRANDED CONFIRM MODAL (replaces native confirm()) ================= -->
+<div class="modal" id="phConfirmModal" style="z-index:999">
+  <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-[#e6d8c6] overflow-hidden">
+    <div class="px-6 py-4 border-b border-[#f1e9dd] bg-cream flex items-center justify-between">
+      <h3 class="font-serif text-lg text-ink" id="phConfTitle">Please confirm</h3>
+      <button type="button" id="phConfX" class="text-muted hover:text-ink text-lg leading-none">✕</button>
+    </div>
+    <div class="p-6 text-sm text-ink/90 whitespace-pre-line leading-relaxed" id="phConfBody"></div>
+    <div class="px-6 pb-5 flex justify-end gap-2.5">
+      <button type="button" class="btn btn-g" id="phConfCancel">Cancel</button>
+      <button type="button" class="btn btn-p" id="phConfOk">Confirm</button>
+    </div>
+  </div>
 </div>
 
 <!-- ================= BOOKING MODAL ================= -->
@@ -2673,7 +2724,13 @@ function bookedDates(){
 const REASON_LABEL = { offline:'Offline', airbnb:'Airbnb', maintenance:'Maint.', personal:'Personal' };
 function renderCalendar(){
   const grid = $('calGrid'); if (!grid) return;
-  const booked = bookedDates();
+  // map ISO date -> booking object for rich hover tooltip & click-to-edit
+  const bookedMap = new Map();
+  BOOKINGS.filter(b => !b.cancelled).forEach(b => {
+    const s = parseISO(b.checkIn), e = parseISO(b.checkOut);
+    if (!s || !e) return;
+    for (let t = +s; t < +e; t += MS) bookedMap.set(iso(new Date(t)), b);
+  });
   const y = calView.getFullYear(), m = calView.getMonth();
   $('calMonth').textContent = calView.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   const first = new Date(y,m,1), days = new Date(y,m+1,0).getDate(), pad = first.getDay();
@@ -2682,22 +2739,32 @@ function renderCalendar(){
   for (let i=0;i<pad;i++) html += '<div class="cd pad"></div>';
   for (let d=1; d<=days; d++){
     const date = new Date(y,m,d), k = iso(date);
-    let cls = 'cd', note = '';
-    if (booked.has(k)) { cls += ' booked'; note = 'Guest'; }
-    else if (BLOCKED.has(k)) {
+    const bk = bookedMap.get(k);
+    let cls = 'cd', note = '', attrs = '';
+    if (bk) {
+      cls += ' booked';
+      const firstName = String(bk.guestName || 'Guest').split(/\s+/)[0];
+      note = firstName;
+      const tip = `${bk.guestName} (${bk.bookingId||bk.id.slice(0,6)})\n${bk.phone||''}\n${fmtShort(bk.checkIn)} → ${fmtShort(bk.checkOut)} · ${INR(bk.totalAmount||0)}\nStatus: ${bk.status||'CONFIRMED'}\nClick to view / edit booking`;
+      attrs = `data-bk="${esc(bk.id)}" title="${esc(tip)}" style="cursor:pointer"`;
+    } else if (BLOCKED.has(k)) {
       const r = BLOCKED.get(k).reason;
       cls += ' blocked'; note = REASON_LABEL[r] || 'Blocked';
+      if (date >= t0) attrs = `data-d="${k}"`;
+    } else if (date < t0) {
+      cls += ' past';
+    } else {
+      cls += ' avail';
+      attrs = `data-d="${k}"`;
     }
-    else if (date < t0) { cls += ' past'; }
-    else { cls += ' avail'; }
     if (+date === +t0) cls += ' today';
     if (selA && selB && date >= selA && date <= selB) cls += ' sel';
     else if (selA && +date === +selA) cls += ' sel';
-    const clickable = !booked.has(k) && date >= t0;
-    html += `<div class="${cls}" ${clickable ? `data-d="${k}"` : ''}>${d}${note ? `<small>${esc(note)}</small>` : ''}</div>`;
+    html += `<div class="${cls}" ${attrs}>${d}${note ? `<small style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px">${esc(note)}</small>` : ''}</div>`;
   }
   grid.innerHTML = html;
   grid.querySelectorAll('[data-d]').forEach(el => el.addEventListener('click', () => pickDate(parseISO(el.dataset.d))));
+  grid.querySelectorAll('[data-bk]').forEach(el => el.addEventListener('click', () => openBooking(el.dataset.bk)));
   paintSel();
 }
 function pickDate(d){
@@ -2770,13 +2837,48 @@ $('bkSeg').addEventListener('click', e => {
   renderBookings();
 });
 
+/* ---- Branded confirmation modal (replaces ugly native confirm()) ---- */
+function phConfirm({ title='Please confirm', body='', okText='Confirm', cancelText='Cancel', danger=false }){
+  return new Promise(resolve => {
+    const m = $('phConfirmModal');
+    if (!m) { resolve(window.confirm(body)); return; }
+    $('phConfTitle').textContent = title;
+    $('phConfBody').textContent = body;
+    const ok = $('phConfOk'), cancel = $('phConfCancel'), x = $('phConfX');
+    ok.textContent = okText;
+    cancel.textContent = cancelText;
+    ok.className = danger ? 'btn btn-d' : 'btn btn-p';
+    m.classList.add('open');
+    const done = val => {
+      m.classList.remove('open');
+      ok.onclick = cancel.onclick = x.onclick = null;
+      document.removeEventListener('keydown', onKey);
+      resolve(val);
+    };
+    const onKey = e => { if (e.key === 'Escape') done(false); if (e.key === 'Enter') done(true); };
+    ok.onclick = () => done(true);
+    cancel.onclick = () => done(false);
+    x.onclick = () => done(false);
+    m.onclick = e => { if (e.target === m) done(false); };
+    document.addEventListener('keydown', onKey);
+  });
+}
+
+$('bkSearch')?.addEventListener('input', () => renderBookings());
+
 function renderBookings(){
   const body = $('bkBody'); if (!body) return;
-  // cancelled bookings stay visible in the Past ledger so they are never lost
+  const q = String($('bkSearch')?.value || '').trim().toLowerCase();
+  // cancelled / declined / deleted bookings stay visible in the Past ledger
   const inSub = b => bkSub === 'past'
     ? (phaseOf(b) === 'past' || phaseOf(b) === 'cancelled')
     : phaseOf(b) === bkSub;
-  const rows = BOOKINGS.filter(inSub)
+  const matchesQ = b => {
+    if (!q) return true;
+    const hay = [b.bookingId, b.id, b.guestName, b.phone, b.email, b.utr, b.paymentRef, b.source].join(' ').toLowerCase();
+    return hay.includes(q);
+  };
+  const rows = BOOKINGS.filter(b => inSub(b) && matchesQ(b))
     .sort((a,b) => String(a.checkIn||'').localeCompare(String(b.checkIn||'')) * (bkSub === 'past' ? -1 : 1));
   $('pastStats').hidden = bkSub !== 'past';
   $('bkEmpty').hidden = rows.length > 0;
@@ -2788,8 +2890,11 @@ function renderBookings(){
 
   body.innerHTML = rows.map(b => {
     const n = nightsBetween(b.checkIn, b.checkOut), bal = balanceOf(b);
+    const pastBadge = b.status === 'DECLINED' ? ' <span class="bdg bdg-red">Declined</span>'
+                    : b.status === 'DELETED'  ? ' <span class="bdg bdg-gray">Deleted</span>'
+                    : b.cancelled             ? ' <span class="bdg bdg-red">Cancelled</span>' : '';
     if (bkSub === 'past') return `<tr>
-      <td><b>${esc(b.guestName)}</b>${b.cancelled ? ' <span class="bdg bdg-red">Cancelled</span>' : ''}<div class="text-[11px] text-muted">${esc(b.bookingId||b.id.slice(0,6))}</div></td>
+      <td><b>${esc(b.guestName)}</b>${pastBadge}<div class="text-[11px] text-muted">${esc(b.bookingId||b.id.slice(0,6))}</div></td>
       <td>${fmtShort(b.checkIn)} → ${fmtShort(b.checkOut)}</td>
       <td>${n}</td>
       <td>${MONEY(b.totalAmount)}</td>
@@ -2816,11 +2921,12 @@ function renderBookings(){
         ${b.checkedIn ? '<span class="bdg bdg-blue">Checked in</span>' : ''}
       </td>
       <td>
-        <div class="flex gap-1.5">
+        <div class="flex gap-1.5 flex-wrap">
           ${!b.utrVerified ? `<button class="btn btn-p" data-vc="${b.id}">Verify &amp; Confirm</button>` : ''}
+          ${!b.utrVerified ? `<button class="btn btn-d" data-dec="${b.id}">Decline</button>` : ''}
           ${!b.checkedIn ? `<button class="btn btn-o" data-checkin="${b.id}">Check-in</button>` : ''}
           <button class="btn btn-g" data-card="${b.id}" title="Booking Confirmation Card"><i data-lucide="id-card" class="w-4 h-4"></i></button>
-        <button class="btn btn-g" data-inv="${b.id}" title="Printable invoice"><i data-lucide="file-text" class="w-4 h-4"></i></button>
+          <button class="btn btn-g" data-inv="${b.id}" title="Printable invoice"><i data-lucide="file-text" class="w-4 h-4"></i></button>
           <button class="btn btn-g" data-edit="${b.id}"><i data-lucide="pencil" class="w-4 h-4"></i></button>
         </div>
       </td>
@@ -2831,6 +2937,7 @@ function renderBookings(){
   body.querySelectorAll('[data-checkin]').forEach(x => x.addEventListener('click', () => markCheckedIn(x.dataset.checkin)));
   body.querySelectorAll('[data-utr]').forEach(x => x.addEventListener('click', () => verifyUtr(x.dataset.utr)));
   body.querySelectorAll('[data-vc]').forEach(x => x.addEventListener('click', () => verifyAndConfirm(x.dataset.vc)));
+  body.querySelectorAll('[data-dec]').forEach(x => x.addEventListener('click', () => declineBooking(x.dataset.dec)));
   body.querySelectorAll('[data-inv]').forEach(x => x.addEventListener('click', () => invoiceFor(x.dataset.inv)));
   body.querySelectorAll('[data-card]').forEach(x => x.addEventListener('click', () => confirmationCardFor(x.dataset.card)));
 
@@ -2865,12 +2972,12 @@ async function verifyAndConfirm(id){
   const ref = b.paymentRef || b.utr;
   const claimed = Number(b.advanceClaimed ?? b.advanceDue) || 0;
   const method = b.paymentMethod === 'RAZORPAY' ? 'Razorpay payment' : 'UPI transfer';
-  let msg = 'Confirm ' + b.guestName + '’s booking?\n\n' + method +
-            (ref ? ' · ' + ref : '') + '\nAmount expected: ' + INR(claimed) +
-            '\n\nOnly press OK once you have seen the money in your account';
-  if (b.paymentMethod === 'RAZORPAY') msg += ' / the Razorpay dashboard';
+  let msg = method + (ref ? ' · ' + ref : '') + '\nAmount expected: ' + INR(claimed) +
+            '\n\nOnly confirm once you have seen the money in your account';
+  if (b.paymentMethod === 'RAZORPAY') msg += ' / Razorpay dashboard';
   msg += '.';
-  if (!confirm(msg)) return;
+  const ok = await phConfirm({ title:'Confirm ' + b.guestName + '’s booking?', body:msg, okText:'Verify & Confirm' });
+  if (!ok) return;
   const patch = {
     status: 'CONFIRMED', utrVerified: true, paymentVerified: true,
     utrVerifiedAt: serverTimestamp(), utrVerifiedBy: ME.email
@@ -2879,8 +2986,29 @@ async function verifyAndConfirm(id){
   try {
     await updateDoc(doc(db,'bookings',id), patch);
     logAudit('BOOKING_CONFIRMED', b.guestName + ' · ' + (ref||'')); toast('Confirmed — opening WhatsApp');
-    dispatch('booking', 'confirm', id);          // prefilled confirmation message
+    dispatch('booking', 'confirm', id);
   } catch (ex) { fail(ex, 'confirm that booking'); }
+}
+
+async function declineBooking(id){
+  const b = BOOKINGS.find(x => x.id === id); if (!b) return;
+  const ok = await phConfirm({
+    title: 'Decline ' + b.guestName + '’s request?',
+    body: `Dates (${fmtShort(b.checkIn)} → ${fmtShort(b.checkOut)}) will immediately be released for new bookings.\n\nThis booking stays archived under Past Track Record as “Declined”.`,
+    okText: 'Decline & release dates',
+    danger: true
+  });
+  if (!ok) return;
+  try {
+    await updateDoc(doc(db,'bookings',id), {
+      cancelled: true, status: 'DECLINED',
+      declinedAt: serverTimestamp(), declinedBy: ME.email
+    });
+    const dates = b.blockedDates || nightList(b.checkIn, b.checkOut);
+    try { await syncBlocks('', dates, [], true); } catch(e){ console.warn('unblock failed', e); }
+    logAudit('BOOKING_DECLINED', b.guestName + ' · ' + (b.bookingId||''));
+    toast('Booking declined — dates are now free again');
+  } catch (ex) { fail(ex, 'decline that booking'); }
 }
 
 async function verifyUtr(id){
@@ -3182,14 +3310,26 @@ $('bkSave').addEventListener('click', async () => {
 });
 $('bkDelete').addEventListener('click', async () => {
   const id = $('fId').value; if (!id) return;
-  if (!confirm('Delete this booking permanently? Consider marking it Cancelled instead, so it stays in your records.')) return;
   const prev = BOOKINGS.find(x => x.id === id);
+  const ok = await phConfirm({
+    title: 'Remove booking from active list?',
+    body: 'This will archive the booking under Past Track Record as “Deleted” (so you never lose history) and immediately release its dates on the calendar.',
+    okText: 'Archive & release dates',
+    danger: true
+  });
+  if (!ok) return;
   try {
-    await deleteDoc(doc(db,'bookings',id));
-    try { await syncBlocks('', prev ? prev.blockedDates : [], [], true); } catch(e){ console.warn('unblock failed', e); }
-    $('bkModal').classList.remove('open'); logAudit('BOOKING_DELETED', prev ? prev.guestName : id); toast('Booking deleted');
+    await updateDoc(doc(db,'bookings',id), {
+      cancelled: true, status: 'DELETED',
+      deletedAt: serverTimestamp(), deletedBy: ME.email
+    });
+    const dates = (prev && prev.blockedDates) ? prev.blockedDates : (prev ? nightList(prev.checkIn, prev.checkOut) : []);
+    try { await syncBlocks('', dates, [], true); } catch(e){ console.warn('unblock failed', e); }
+    $('bkModal').classList.remove('open');
+    logAudit('BOOKING_DELETED', prev ? (prev.guestName + ' · ' + (prev.bookingId||'')) : id);
+    toast('Archived to Past Track Record & dates released');
   }
-  catch (ex) { fail(ex, 'delete the booking'); }
+  catch (ex) { fail(ex, 'archive the booking'); }
 });
 
 /* ---- CSV export (past ledger) ---- */
@@ -3920,10 +4060,29 @@ const AUDIT_LABEL = {
   CREDENTIALS_SENT:'Sent login details', OWN_PASSWORD_CHANGED:'Changed their own password',
   OWN_EMAIL_CHANGE_REQUESTED:'Requested an email change', TEMPLATES_SAVED:'Saved WhatsApp templates'
 };
+let AUD_PAGE = 0;
 function renderAudit(){
   if (!$('auditBody')) return;
-  $('auditEmpty').hidden = AUDIT.length > 0;
-  $('auditBody').innerHTML = AUDIT.map(a => {
+  const q = String($('audSearch')?.value || '').trim().toLowerCase();
+  const range = $('audRange')?.value || 'all';
+  const size = Number($('audSize')?.value) || 10;
+  const now = Date.now();
+  const cutoff = range === 'today' ? new Date(new Date().setHours(0,0,0,0)).getTime()
+               : range === '7'     ? now - 7*86400000
+               : range === '30'    ? now - 30*86400000 : 0;
+  const filtered = AUDIT.filter(a => {
+    const d = a.at?.toDate ? a.at.toDate().getTime() : 0;
+    if (cutoff && d && d < cutoff) return false;
+    if (!q) return true;
+    const hay = [a.byName, a.byEmail, a.role, AUDIT_LABEL[a.action]||a.action, a.action, a.detail].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / size));
+  if (AUD_PAGE >= totalPages) AUD_PAGE = totalPages - 1;
+  const start = AUD_PAGE * size;
+  const page = filtered.slice(start, start + size);
+  $('auditEmpty').hidden = page.length > 0;
+  $('auditBody').innerHTML = page.map(a => {
     const d = a.at?.toDate ? a.at.toDate() : null;
     return `<tr>
       <td class="whitespace-nowrap text-[11px] text-muted">${d ? d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '—'}</td>
@@ -3932,7 +4091,17 @@ function renderAudit(){
       <td class="text-[11px] text-muted">${esc(a.detail || '')}</td>
     </tr>`;
   }).join('');
+  if ($('audInfo')) $('audInfo').textContent = filtered.length
+    ? `Showing ${start+1}–${Math.min(start+size, filtered.length)} of ${filtered.length} · Page ${AUD_PAGE+1}/${totalPages}`
+    : '0 logs';
+  if ($('audPrev')) $('audPrev').disabled = AUD_PAGE === 0;
+  if ($('audNext')) $('audNext').disabled = AUD_PAGE >= totalPages - 1;
 }
+$('audSearch')?.addEventListener('input', () => { AUD_PAGE = 0; renderAudit(); });
+$('audRange')?.addEventListener('change', () => { AUD_PAGE = 0; renderAudit(); });
+$('audSize')?.addEventListener('change', () => { AUD_PAGE = 0; renderAudit(); });
+$('audPrev')?.addEventListener('click', () => { if (AUD_PAGE > 0) { AUD_PAGE--; renderAudit(); } });
+$('audNext')?.addEventListener('click', () => { AUD_PAGE++; renderAudit(); });
 
 icons();
 </script>
