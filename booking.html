@@ -297,10 +297,10 @@
               <button class="btn btn-ghost text-sm" style="background:#eee7dd;color:#6E645A;border:0" id="back2" type="button">← Back</button>
             </div>
             <div id="utrWrap">
-              <p class="text-xs text-muted mb-5">Enter the 12-digit UTR / transaction ID from your payment app. We verify it personally and confirm on WhatsApp.</p>
+              <p class="text-xs text-muted mb-5">Enter your 12-digit UPI UTR or bank/app transaction ID. We verify it personally and confirm on WhatsApp.</p>
               <label class="lbl" for="utr">Transaction / UTR number *</label>
-              <input class="inp tracking-widest" id="utr" inputmode="numeric" maxlength="12" placeholder="123456789012" />
-              <p class="text-[11px] text-muted mt-1.5">Exactly 12 digits. In GPay it is the “UPI transaction ID”; in PhonePe the “UTR”. For a bank transfer, use the NEFT/SWIFT reference.</p>
+              <input class="inp font-mono tracking-wider" id="utr" maxlength="22" placeholder="12-digit UTR or bank / app ref" />
+              <p class="text-[11px] text-muted mt-1.5">Accepts standard <b>12-digit UPI UTR</b> (GPay, PhonePe, Paytm, BHIM) as well as alphanumeric bank NEFT / IMPS / SWIFT references (8–22 characters).</p>
             </div>
             <div id="rzpDone" hidden>
               <div class="bg-[#e6f4ea] border border-[#cce8d5] rounded-xl p-5 text-center">
@@ -986,7 +986,7 @@ $('rzpPay').addEventListener('click', async () => {
 /* ============================================================
    4. SUBMIT -> FIRESTORE -> EMAIL WEBHOOK
    ============================================================ */
-$('utr').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,12); });
+$('utr').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^A-Za-z0-9-]/g,'').slice(0,22); });
 
 async function sendWebhook(payload){
   const url = S('googleAppsScriptWebhookUrl');
@@ -1006,8 +1006,8 @@ $('submitBooking').addEventListener('click', async () => {
   const manual = method !== 'RAZORPAY';
   const utr = $('utr').value.trim();
 
-  if (manual && !/^\d{12}$/.test(utr)) {
-    err.textContent = 'Please enter the full 12-digit UPI transaction / UTR number.';
+  if (manual && !/^[A-Za-z0-9-]{8,22}$/.test(utr)) {
+    err.textContent = 'Please enter a valid 12-digit UPI UTR or bank / app transaction reference (8–22 characters).';
     err.hidden = false; return;
   }
   if (!manual && !rzpResult) {
@@ -1060,14 +1060,17 @@ $('submitBooking').addEventListener('click', async () => {
     dispatch: {}
   };
 
+  const withTimeout = (p, ms=12000) => Promise.race([
+    p, new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), ms))
+  ]);
   try {
-    await addDoc(collection(db,'bookings'), record);
+    await withTimeout(addDoc(collection(db,'bookings'), record), 12000);
     const batch = writeBatch(db);
     QUOTE.nightList.forEach(k => batch.set(doc(db,'blocked_dates',k), {
       date: k, reason: 'booking', source: 'guest_booking',
       bookingId: BOOKING_REF, createdAt: serverTimestamp()
     }));
-    await batch.commit();
+    await withTimeout(batch.commit(), 12000);
   } catch (ex) {
     console.error('booking save failed', ex);
     err.innerHTML = 'We could not save your booking just now. Your payment is safe — please ' +
