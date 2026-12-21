@@ -17,6 +17,7 @@
     }}};
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="assets/uploader.js"></script>
   <style>
     body{font-family:'Inter',system-ui,sans-serif;background:#f4efe8;color:#2B2620;}
@@ -810,6 +811,53 @@
           <div class="card p-4"><div class="text-[11px] uppercase tracking-wider text-muted font-semibold">Instagram clicks</div><div class="font-serif text-3xl text-terra mt-1" id="aIg">–</div></div>
           <div class="card p-4"><div class="text-[11px] uppercase tracking-wider text-muted font-semibold">Waitlist leads</div><div class="font-serif text-3xl text-terra mt-1" id="aLeads">–</div></div>
           <div class="card p-4"><div class="text-[11px] uppercase tracking-wider text-muted font-semibold">Confirmed revenue</div><div class="font-serif text-3xl text-terra mt-1" id="aRevenue">–</div></div>
+        </div>
+
+        <!-- VISUAL ANALYTICS CHARTS (above the Visit log) -->
+        <div class="grid lg:grid-cols-2 gap-5 mb-5">
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-serif text-lg">Traffic Sources (All-Time)</h3>
+                <p class="text-[11px] text-muted">How visitors discover Padharo House</p>
+              </div>
+              <span class="bdg bdg-amber" id="aSrcTotal">0</span>
+            </div>
+            <div class="relative h-60"><canvas id="chSources"></canvas></div>
+            <div id="aSrcLegend" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 text-xs"></div>
+          </div>
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-serif text-lg">Device Split</h3>
+                <p class="text-[11px] text-muted">Mobile vs Desktop (filtered visits)</p>
+              </div>
+              <span class="bdg bdg-gray" id="aDevTotal">0</span>
+            </div>
+            <div class="relative h-60"><canvas id="chDevices"></canvas></div>
+            <div id="aDevNote" class="text-[11px] text-muted text-center mt-3"></div>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-5 mb-5">
+          <div class="card p-5 lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-serif text-lg">Daily Visits Trend</h3>
+                <p class="text-[11px] text-muted">Grouped by date from the filtered visit log below</p>
+              </div>
+            </div>
+            <div class="relative h-56"><canvas id="chTrend"></canvas></div>
+          </div>
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-serif text-lg">Top Pages &amp; Links</h3>
+                <p class="text-[11px] text-muted">Most visited paths</p>
+              </div>
+            </div>
+            <div class="relative h-56"><canvas id="chPages"></canvas></div>
+          </div>
         </div>
 
         <div class="card overflow-hidden">
@@ -3347,7 +3395,115 @@ function renderVisits(){
     : 'Page ' + (A_PAGE + 1);
   $('aPrev').disabled = A_PAGE === 0;
   $('aNext').disabled = !A_MORE;
+  renderAnalyticsCharts();
   icons();
+}
+
+/* ---- Interactive Analytics Charts (Chart.js, zero extra Firestore reads) ---- */
+const A_CHARTS = {};
+const PALETTE = {
+  instagram:'#E1306C', google:'#1f7a43', direct:'#A0472A', referral:'#28569e', other:'#C0923B',
+  mobile:'#A0472A', desktop:'#C0923B', unknown:'#bdb3a4'
+};
+function mkChart(key, canvasId, cfg){
+  const el = $(canvasId); if (!el || !window.Chart) return;
+  if (A_CHARTS[key]) { A_CHARTS[key].destroy(); A_CHARTS[key] = null; }
+  A_CHARTS[key] = new Chart(el, cfg);
+}
+function renderAnalyticsCharts(){
+  if (!window.Chart) return;
+  const srcCounts = {
+    instagram: Number(A_SUMMARY.src_instagram) || 0,
+    google:    Number(A_SUMMARY.src_google)    || 0,
+    direct:    Number(A_SUMMARY.src_direct)    || 0,
+    referral:  Number(A_SUMMARY.src_referral)  || 0,
+    other:     Number(A_SUMMARY.src_other)     || 0
+  };
+  let srcSum = Object.values(srcCounts).reduce((a,b)=>a+b,0);
+  if (!srcSum && A_ROWS.length) {
+    A_ROWS.forEach(v => { const s = SRC_OF(v); srcCounts[s] = (srcCounts[s]||0)+1; });
+    srcSum = A_ROWS.length;
+  }
+  const srcLabels = ['Instagram','Google / Search','Direct','Referral','Other'];
+  const srcKeys = ['instagram','google','direct','referral','other'];
+  const srcVals = srcKeys.map(k => srcCounts[k]);
+  if ($('aSrcTotal')) $('aSrcTotal').textContent = srcSum.toLocaleString('en-IN') + ' total';
+  mkChart('sources', 'chSources', {
+    type: 'doughnut',
+    data: {
+      labels: srcLabels,
+      datasets: [{ data: srcSum ? srcVals : [1], backgroundColor: srcSum ? srcKeys.map(k=>PALETTE[k]) : ['#efe6da'], borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, cutout:'58%', plugins:{ legend:{ display:false }, tooltip:{ enabled: !!srcSum } } }
+  });
+  if ($('aSrcLegend')) {
+    $('aSrcLegend').innerHTML = srcKeys.map((k, i) => {
+      const pct = srcSum ? Math.round((srcVals[i]/srcSum)*100) : 0;
+      return `<div class="flex items-center gap-1.5 bg-cream/70 rounded-lg px-2.5 py-1.5">
+        <span style="width:9px;height:9px;border-radius:99px;background:${PALETTE[k]};flex:none"></span>
+        <span class="truncate flex-1">${srcLabels[i]}</span>
+        <b>${pct}%</b>
+      </div>`;
+    }).join('');
+  }
+
+  const dev = { mobile:0, desktop:0, unknown:0 };
+  A_ROWS.forEach(v => {
+    const k = String(v.device||'').toLowerCase();
+    if (k.includes('mob') || k.includes('phone')) dev.mobile++;
+    else if (k.includes('desk')) dev.desktop++;
+    else dev.unknown++;
+  });
+  const devSum = dev.mobile + dev.desktop + dev.unknown;
+  if ($('aDevTotal')) $('aDevTotal').textContent = devSum + ' visits';
+  mkChart('devices', 'chDevices', {
+    type: 'doughnut',
+    data: {
+      labels: ['Mobile','Desktop', ...(dev.unknown?['Other']:[])],
+      datasets: [{ data: devSum ? [dev.mobile, dev.desktop, ...(dev.unknown?[dev.unknown]:[])] : [1], backgroundColor: devSum ? [PALETTE.mobile, PALETTE.desktop, ...(dev.unknown?[PALETTE.unknown]:[])] : ['#efe6da'], borderWidth:2, borderColor:'#fff' }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, cutout:'58%', plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{ size:11 } } }, tooltip:{ enabled: !!devSum } } }
+  });
+  if ($('aDevNote')) {
+    $('aDevNote').textContent = devSum ? `Mobile: ${Math.round(dev.mobile/devSum*100)}% · Desktop: ${Math.round(dev.desktop/devSum*100)}%` : 'No device data in this filter yet';
+  }
+
+  const byDay = {};
+  A_ROWS.forEach(v => {
+    const d = v.date?.toDate ? v.date.toDate() : null; if (!d) return;
+    const key = d.toISOString().slice(0,10);
+    byDay[key] = (byDay[key] || 0) + 1;
+  });
+  const dayKeys = Object.keys(byDay).sort();
+  const dayLabels = dayKeys.map(k => new Date(k+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}));
+  mkChart('trend', 'chTrend', {
+    type: 'line',
+    data: {
+      labels: dayLabels.length ? dayLabels : ['No data'],
+      datasets: [{
+        label: 'Visits',
+        data: dayKeys.length ? dayKeys.map(k=>byDay[k]) : [0],
+        borderColor: '#A0472A', backgroundColor: 'rgba(160,71,42,.12)',
+        fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#A0472A', borderWidth: 2
+      }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
+  });
+
+  const byPath = {};
+  A_ROWS.forEach(v => {
+    const p = String(v.path || '/').split('?')[0] || '/';
+    byPath[p] = (byPath[p] || 0) + 1;
+  });
+  const topPaths = Object.entries(byPath).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  mkChart('pages', 'chPages', {
+    type: 'bar',
+    data: {
+      labels: topPaths.length ? topPaths.map(x=>x[0]) : ['/'],
+      datasets: [{ label:'Visits', data: topPaths.length ? topPaths.map(x=>x[1]) : [0], backgroundColor:'#C0923B', borderRadius:6 }]
+    },
+    options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ beginAtZero:true, ticks:{ precision:0 } } } }
+  });
 }
 
 function renderAnalytics(){
@@ -3362,6 +3518,7 @@ function renderAnalytics(){
   $('aLeads').textContent = LEADS.length;
   $('aRevenue').textContent = MONEY(BOOKINGS.filter(b => !b.cancelled)
     .reduce((s,b) => s + (Number(b.advancePaid)||0), 0));
+  renderAnalyticsCharts();
 }
 
 $('aRange').addEventListener('change', e => {
