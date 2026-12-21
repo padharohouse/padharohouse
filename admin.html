@@ -1409,9 +1409,23 @@ onAuthStateChanged(auth, async user => {
   $('gate').hidden = true; $('app').hidden = false;
   icons();
   boot();
+  let savedTab = (location.hash || '').replace(/^#/, '');
+  if (!savedTab || !TITLES[savedTab]) {
+    try { savedTab = localStorage.getItem('ph_admin_tab') || ''; } catch (e) { savedTab = ''; }
+  }
+  show(canAccessTab(savedTab) ? savedTab : 'dashboard');
   logAudit('LOGIN', 'Signed in as ' + role);
 });
 
+const TAB_ALLOWED = { dashboard:true, bookings:'viewBookings', calendar:'manageCalendar',
+  whatsapp:'whatsappQueue', pricing:'managePricing', packages:'managePackages',
+  site:'manageSettings', payments:'manageSettings', promo:'manageSettings',
+  reviews:'manageSettings', analytics:'viewAnalytics', team:'manageTeam' };
+function canAccessTab(tab){
+  if (!tab || !TITLES[tab]) return false;
+  const need = TAB_ALLOWED[tab];
+  return need === true || can(need);
+}
 function applyRole(){
   const isSuper = ME.role === 'super_admin';
   document.querySelectorAll('[data-role="super_admin"]').forEach(el => { el.hidden = !isSuper; });
@@ -1420,12 +1434,7 @@ function applyRole(){
   $('modeSeg').querySelectorAll('button').forEach(b => b.disabled = !can('manageSettings'));
   $('modeSeg').style.opacity = can('manageSettings') ? '1' : '.55';
   $('modeNote').hidden = can('manageSettings');
-  const allowed = { dashboard:true, bookings:'viewBookings', calendar:'manageCalendar',
-    whatsapp:'whatsappQueue', pricing:'managePricing', packages:'managePackages',
-    site:'manageSettings', payments:'manageSettings', promo:'manageSettings',
-    analytics:'viewAnalytics', team:'manageTeam' };
-  const need = allowed[currentTab];
-  if (need !== true && !can(need)) show('dashboard');
+  if (!canAccessTab(currentTab)) show('dashboard');
 }
 function teardown(){ while (unsubs.length) { try { unsubs.pop()(); } catch(e){} } }
 
@@ -1446,7 +1455,12 @@ const TITLES = {
   team:['Team & Roles','Console access']
 };
 function show(tab){
+  if (!TITLES[tab]) tab = 'dashboard';
   currentTab = tab;
+  try { localStorage.setItem('ph_admin_tab', tab); } catch (e) {}
+  if (location.hash !== '#' + tab) {
+    try { history.replaceState(null, '', '#' + tab); } catch (e) { location.hash = tab; }
+  }
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab);
   document.querySelectorAll('.side a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
   const t = TITLES[tab] || ['',''];
@@ -1460,6 +1474,10 @@ function show(tab){
   if (tab === 'reviews') loadReviewQueue();
   icons();
 }
+window.addEventListener('hashchange', () => {
+  const h = (location.hash || '').replace(/^#/, '');
+  if (ME && canAccessTab(h) && h !== currentTab) show(h);
+});
 document.querySelectorAll('.side a').forEach(a => a.addEventListener('click', () => {
   show(a.dataset.tab);
   if (window.innerWidth < 768) document.querySelector('aside').classList.add('hidden');
