@@ -897,11 +897,11 @@
               <label class="lbl">Charts period</label>
               <select class="inp" id="cRange" style="width:auto">
                 <option value="today">Today</option>
-                <option value="7">Last 7 days</option>
+                <option value="7" selected>Last 7 days</option>
                 <option value="30">Last 30 days</option>
                 <option value="month">This month</option>
                 <option value="90">Last 90 days</option>
-                <option value="all" selected>All time</option>
+                <option value="all">All time</option>
                 <option value="custom">Custom…</option>
               </select>
             </div>
@@ -911,10 +911,13 @@
               <button class="btn btn-g" id="cApply" type="button">Apply</button>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xs text-muted" id="cStatus">Loading full chart data…</span>
             <button class="btn btn-g text-xs py-1.5 px-3" id="cRefresh" type="button" title="Refresh charts">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+            </button>
+            <button class="btn btn-p text-xs py-1.5 px-3" id="cPdf" type="button" title="Download charts report as PDF">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Download PDF
             </button>
           </div>
         </div>
@@ -970,7 +973,12 @@
           <div class="p-4 border-b border-[#f1e9dd] space-y-3">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <h3 class="font-serif text-lg">Visit log</h3>
-              <span class="text-xs text-muted" id="aNote"></span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs text-muted" id="aNote"></span>
+                <button class="btn btn-g text-xs py-1.5 px-3" id="aCsv" type="button" title="Download filtered visit log as CSV">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Download CSV
+                </button>
+              </div>
             </div>
             <div class="flex flex-wrap items-end gap-3">
               <div>
@@ -3986,6 +3994,123 @@ $('cRange')?.addEventListener('change', e => {
 });
 $('cApply')?.addEventListener('click', () => loadChartData());
 $('cRefresh')?.addEventListener('click', () => loadChartData());
+
+/* ---- Export Analytics Charts Report as PDF (print-ready, high-res Chart.js snapshots) ---- */
+function exportChartsPdf(){
+  const sel = $('cRange');
+  const periodLabel = sel ? (sel.options[sel.selectedIndex]?.text || 'Selected period') : 'All time';
+  const customRange = sel?.value === 'custom'
+    ? ` (${$('cFrom')?.value || 'start'} to ${$('cTo')?.value || 'today'})` : '';
+  const totalTxt = $('aVisits')?.textContent || '0';
+  const igTxt    = $('aIg')?.textContent || '0';
+  const leadsTxt = $('aLeads')?.textContent || '0';
+  const revTxt   = $('aRevenue')?.textContent || '₹0';
+  const srcHtml  = $('aSrcLegend')?.innerHTML || '';
+  const devNote  = $('aDevNote')?.textContent || '';
+
+  const imgOf = id => {
+    const c = $(id);
+    try { return c && c.width ? c.toDataURL('image/png', 1.0) : ''; } catch (e) { return ''; }
+  };
+  const iSrc = imgOf('chSources'), iDev = imgOf('chDevices'), iTrend = imgOf('chTrend'), iPages = imgOf('chPages');
+
+  const w = window.open('', '_blank', 'width=960,height=900');
+  if (!w) { toast('Please allow pop-ups to download the PDF report'); return; }
+  const genAt = new Date().toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Padharo House — Analytics Report (${esc(periodLabel)})</title>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#2b231c;background:#fff;margin:0;padding:28px;max-width:920px}
+    .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #A0472A;padding-bottom:12px;margin-bottom:18px}
+    .hdr h1{font-family:Georgia,serif;font-size:24px;margin:0;color:#2b231c}
+    .hdr .sub{font-size:12px;color:#6e6257;margin-top:3px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+    .kpi{background:#faf5ee;border:1px solid #eadfce;border-radius:10px;padding:12px}
+    .kpi .l{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#6e6257;font-weight:600}
+    .kpi .v{font-family:Georgia,serif;font-size:24px;color:#A0472A;margin-top:4px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+    .card{border:1px solid #eadfce;border-radius:12px;padding:14px;page-break-inside:avoid}
+    .card h3{font-family:Georgia,serif;font-size:15px;margin:0 0 8px}
+    .card img{width:100%;max-height:220px;object-fit:contain;display:block}
+    .legend{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px;font-size:11px}
+    .legend > div{display:flex;align-items:center;gap:6px;background:#faf5ee;padding:4px 8px;border-radius:6px}
+    .note{font-size:11px;color:#6e6257;text-align:center;margin-top:6px}
+    .foot{margin-top:16px;padding-top:10px;border-top:1px solid #eadfce;font-size:10px;color:#6e6257;display:flex;justify-content:space-between}
+    .actions{margin-bottom:16px;text-align:right}
+    .actions button{background:#A0472A;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
+    @media print{.actions{display:none} body{padding:12px}}
+  </style></head><body>
+  <div class="actions"><button onclick="window.print()">Print / Save as PDF</button></div>
+  <div class="hdr">
+    <div><h1>Padharo House — Traffic Analytics Report</h1><div class="sub">Period: <b>${esc(periodLabel + customRange)}</b> · ${esc($('cStatus')?.textContent || '')}</div></div>
+    <div class="sub" style="text-align:right">Generated ${esc(genAt)}<br>padharohouse.in</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Total Visits</div><div class="v">${esc(totalTxt)}</div></div>
+    <div class="kpi"><div class="l">Instagram Clicks</div><div class="v">${esc(igTxt)}</div></div>
+    <div class="kpi"><div class="l">Waitlist Leads</div><div class="v">${esc(leadsTxt)}</div></div>
+    <div class="kpi"><div class="l">Confirmed Revenue</div><div class="v">${esc(revTxt)}</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Traffic Sources</h3>${iSrc ? `<img src="${iSrc}" />` : '<p class="note">No chart data</p>'}<div class="legend">${srcHtml}</div></div>
+    <div class="card"><h3>Device Split</h3>${iDev ? `<img src="${iDev}" />` : '<p class="note">No chart data</p>'}<div class="note">${esc(devNote)}</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Daily Visits Trend (IST)</h3>${iTrend ? `<img src="${iTrend}" />` : '<p class="note">No chart data</p>'}</div>
+    <div class="card"><h3>Top Pages &amp; Links</h3>${iPages ? `<img src="${iPages}" />` : '<p class="note">No chart data</p>'}</div>
+  </div>
+  <div class="foot"><span>Padharo House · Opposite Amer Fort, Amer, Jaipur</span><span>GSTIN 08BEPPG3869F1Z4</span></div>
+  <script>window.addEventListener('load',()=>{setTimeout(()=>window.print(),300);});<\/script>
+  </body></html>`);
+  w.document.close();
+}
+$('cPdf')?.addEventListener('click', exportChartsPdf);
+
+/* ---- Export Filtered Visit Log as CSV (all matching visits up to 2,000 rows) ---- */
+async function exportVisitsCsv(){
+  if (!can('viewAnalytics')) return;
+  const btn = $('aCsv');
+  if (btn) { btn.disabled = true; btn.textContent = 'Exporting…'; }
+  try {
+    const [from, to] = rangeBounds();
+    const srcWanted = $('aSource').value;
+    const parts = [collection(db,'traffic_analytics')];
+    if (from) parts.push(where('date','>=',from));
+    if (to)   parts.push(where('date','<=',to));
+    parts.push(orderBy('date','desc'));
+    parts.push(limit(A_CHART_CAP));
+    const snap = await getDocs(query(...parts));
+    let rows = snap.docs.map(d => ({ id:d.id, ...d.data() })).filter(v => !isJunk(v));
+    if (srcWanted !== 'all') rows = rows.filter(v => SRC_OF(v) === srcWanted);
+    if (!rows.length) { toast('No visits match the current filters'); return; }
+
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const header = ['Date & Time (IST)', 'Source', 'Ref / Campaign', 'Device', 'Page / URL', 'Referrer'];
+    const lines = [header.map(q).join(',')];
+    rows.forEach(v => {
+      const d = v.date?.toDate ? v.date.toDate() : null;
+      const dt = d ? d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+      lines.push([dt, SRC_OF(v), v.ref || '', v.device || '', v.path || '/', v.referrer || 'direct'].map(q).join(','));
+    });
+    const csv = '\uFEFF' + lines.join('\r\n');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const rangeTag = $('aRange')?.value || 'all';
+    const dateTag = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `padharo-house-visits-${rangeTag}-${dateTag}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`Downloaded ${rows.length.toLocaleString('en-IN')} visit${rows.length>1?'s':''} (CSV)`);
+  } catch (ex) {
+    console.error('csv export failed', ex);
+    toast('Could not export CSV: ' + (ex.code || ex.message));
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="download" class="w-3.5 h-3.5"></i> Download CSV'; icons(); }
+  }
+}
+$('aCsv')?.addEventListener('click', exportVisitsCsv);
 
 $('aRange').addEventListener('change', e => {
   $('aCustom').hidden = e.target.value !== 'custom';
