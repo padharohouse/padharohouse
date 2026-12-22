@@ -895,8 +895,8 @@
           <div class="card p-5">
             <div class="flex items-center justify-between mb-3">
               <div>
-                <h3 class="font-serif text-lg">Traffic Sources (All-Time)</h3>
-                <p class="text-[11px] text-muted">How visitors discover Padharo House</p>
+                <h3 class="font-serif text-lg" id="aSrcTitle">Traffic Sources</h3>
+                <p class="text-[11px] text-muted" id="aSrcSub">How visitors discover Padharo House</p>
               </div>
               <span class="bdg bdg-amber" id="aSrcTotal">0</span>
             </div>
@@ -3754,7 +3754,7 @@ function renderVisits(){
       <td class="whitespace-nowrap">${d ? d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '—'}</td>
       <td><span class="bdg ${cls}">${esc(src)}</span>${v.ref ? `<div class="text-[10px] text-muted mt-0.5 font-mono">${esc(v.ref)}</div>` : ''}</td>
       <td>${esc(v.device || '—')}</td>
-      <td class="text-muted text-xs">${esc(v.path || '/')}</td>
+      <td class="text-muted text-xs" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(v.path || '/')}">${esc(v.path || '/')}</td>
       <td class="text-muted text-xs" style="max-width:240px;overflow:hidden;text-overflow:ellipsis">${esc(v.referrer || 'direct')}</td>
     </tr>`;
   }).join('');
@@ -3763,7 +3763,7 @@ function renderVisits(){
     : 'Page ' + (A_PAGE + 1);
   $('aPrev').disabled = A_PAGE === 0;
   $('aNext').disabled = !A_MORE;
-  renderAnalyticsCharts();
+  renderAnalytics();
   icons();
 }
 
@@ -3780,22 +3780,31 @@ function mkChart(key, canvasId, cfg){
 }
 function renderAnalyticsCharts(){
   if (!window.Chart) return;
-  const srcCounts = {
+  const counterSrc = {
     instagram: Number(A_SUMMARY.src_instagram) || 0,
     google:    Number(A_SUMMARY.src_google)    || 0,
     direct:    Number(A_SUMMARY.src_direct)    || 0,
     referral:  Number(A_SUMMARY.src_referral)  || 0,
     other:     Number(A_SUMMARY.src_other)     || 0
   };
-  let srcSum = Object.values(srcCounts).reduce((a,b)=>a+b,0);
-  if (!srcSum && A_ROWS.length) {
+  const counterSum = Object.values(counterSrc).reduce((a,b)=>a+b,0);
+  const filterActive = ($('aRange')?.value || 'all') !== 'all' || ($('aSource')?.value || 'all') !== 'all';
+  const useRows = A_ROWS.length > 0 && (filterActive || counterSum < A_ROWS.length);
+  const srcCounts = useRows
+    ? { instagram:0, google:0, direct:0, referral:0, other:0 }
+    : counterSrc;
+  if (useRows) {
     A_ROWS.forEach(v => { const s = SRC_OF(v); srcCounts[s] = (srcCounts[s]||0)+1; });
-    srcSum = A_ROWS.length;
   }
+  const srcSum = Object.values(srcCounts).reduce((a,b)=>a+b,0);
   const srcLabels = ['Instagram','Google / Search','Direct','Referral','Other'];
   const srcKeys = ['instagram','google','direct','referral','other'];
   const srcVals = srcKeys.map(k => srcCounts[k]);
-  if ($('aSrcTotal')) $('aSrcTotal').textContent = srcSum.toLocaleString('en-IN') + ' total';
+  if ($('aSrcTitle')) $('aSrcTitle').textContent = useRows ? (filterActive ? 'Traffic Sources (Filtered)' : 'Traffic Sources (Visit Log)') : 'Traffic Sources (All-Time)';
+  if ($('aSrcSub')) $('aSrcSub').textContent = useRows
+    ? (filterActive ? 'Based on the selected period & source filter' : 'Using loaded visit log while all-time counter catches up')
+    : 'All-time counter across every unique visit';
+  if ($('aSrcTotal')) $('aSrcTotal').textContent = srcSum.toLocaleString('en-IN') + (useRows ? ' visits' : ' total');
   mkChart('sources', 'chSources', {
     type: 'doughnut',
     data: {
@@ -3839,7 +3848,7 @@ function renderAnalyticsCharts(){
   const byDay = {};
   A_ROWS.forEach(v => {
     const d = v.date?.toDate ? v.date.toDate() : null; if (!d) return;
-    const key = d.toISOString().slice(0,10);
+    const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
     byDay[key] = (byDay[key] || 0) + 1;
   });
   const dayKeys = Object.keys(byDay).sort();
@@ -3876,13 +3885,18 @@ function renderAnalyticsCharts(){
 
 function renderAnalytics(){
   if (!$('aVisits')) return;
-  // KPI cards from the counter doc (1 read) with a live fallback
-  const totalVisits = Number(A_SUMMARY.visits);
-  const igVisits = Number(A_SUMMARY.src_instagram);
-  $('aVisits').textContent = Number.isFinite(totalVisits) ? totalVisits.toLocaleString('en-IN') : '—';
-  $('aIg').textContent = Number.isFinite(igVisits) ? igVisits.toLocaleString('en-IN') : '—';
-  $('aVisitsNote').textContent = A_SUMMARY.updatedAt
-    ? 'unique visits · 30-min window' : 'counter starts on the next visit';
+  // KPI cards from the counter doc (1 read), falling back to loaded rows if counter lagged behind rules deploy
+  const rawTotal = Number(A_SUMMARY.visits) || 0;
+  const rawIg = Number(A_SUMMARY.src_instagram) || 0;
+  const rowIg = A_ROWS.filter(v => SRC_OF(v) === 'instagram').length;
+  const usingFallback = A_ROWS.length > rawTotal;
+  const totalVisits = usingFallback ? A_ROWS.length : rawTotal;
+  const igVisits = Math.max(rawIg, rowIg);
+  $('aVisits').textContent = totalVisits.toLocaleString('en-IN');
+  $('aIg').textContent = igVisits.toLocaleString('en-IN');
+  $('aVisitsNote').textContent = usingFallback
+    ? 'from loaded visits · counter syncing'
+    : (A_SUMMARY.updatedAt ? 'unique visits · 30-min window' : 'counter starts on the next visit');
   $('aLeads').textContent = LEADS.length;
   $('aRevenue').textContent = MONEY(BOOKINGS.filter(b => !b.cancelled)
     .reduce((s,b) => s + (Number(b.advancePaid)||0), 0));
