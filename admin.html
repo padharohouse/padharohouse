@@ -1790,6 +1790,7 @@ const SITE_DEFAULTS = {
       BOOKING:   ['super_admin','manager','accountant'],
       CONFIRMED: ['super_admin','manager','caretaker','accountant'],
       DECLINED:  ['super_admin','manager','accountant'],
+      CHECKOUT:  ['super_admin','manager'],
       ENQUIRY:   ['super_admin','manager']
     }
   },
@@ -3217,13 +3218,14 @@ function renderBookings(){
         ${b.status === 'PENDING_VERIFICATION' ? '<span class="bdg bdg-amber">Verify</span>' : ''}
         ${b.status === 'CONFIRMED' ? '<span class="bdg bdg-green">Confirmed</span>' : ''}
         ${b.paymentMethod === 'RAZORPAY' && !b.paymentVerified ? '<span class="bdg bdg-amber">Check dashboard</span>' : ''}
-        ${b.checkedIn ? '<span class="bdg bdg-blue">Checked in</span>' : ''}
+        ${b.checkedOut ? '<span class="bdg bdg-gray">Checked out</span>' : (b.checkedIn ? '<span class="bdg bdg-blue">Checked in</span>' : '')}
       </td>
       <td>
         <div class="flex gap-1.5 flex-wrap">
           ${!b.utrVerified ? `<button class="btn btn-p" data-vc="${b.id}">Verify &amp; Confirm</button>` : ''}
           ${!b.utrVerified ? `<button class="btn btn-d" data-dec="${b.id}">Decline</button>` : ''}
-          ${!b.checkedIn ? `<button class="btn btn-o" data-checkin="${b.id}">Check-in</button>` : ''}
+          ${!b.checkedIn && !b.checkedOut ? `<button class="btn btn-o" data-checkin="${b.id}">Check-in</button>` : ''}
+          ${b.checkedIn && !b.checkedOut ? `<button class="btn btn-o" data-checkout="${b.id}">Check-out</button>` : ''}
           <button class="btn btn-g" data-card="${b.id}" title="Booking Confirmation Card"><i data-lucide="id-card" class="w-4 h-4"></i></button>
           <button class="btn btn-g" data-inv="${b.id}" title="Printable invoice"><i data-lucide="file-text" class="w-4 h-4"></i></button>
           <button class="btn btn-g" data-edit="${b.id}"><i data-lucide="pencil" class="w-4 h-4"></i></button>
@@ -3234,6 +3236,7 @@ function renderBookings(){
 
   body.querySelectorAll('[data-edit]').forEach(x => x.addEventListener('click', () => openBooking(x.dataset.edit)));
   body.querySelectorAll('[data-checkin]').forEach(x => x.addEventListener('click', () => markCheckedIn(x.dataset.checkin)));
+  body.querySelectorAll('[data-checkout]').forEach(x => x.addEventListener('click', () => markCheckedOut(x.dataset.checkout)));
   body.querySelectorAll('[data-utr]').forEach(x => x.addEventListener('click', () => verifyUtr(x.dataset.utr)));
   body.querySelectorAll('[data-vc]').forEach(x => x.addEventListener('click', () => verifyAndConfirm(x.dataset.vc)));
   body.querySelectorAll('[data-dec]').forEach(x => x.addEventListener('click', () => declineBooking(x.dataset.dec)));
@@ -3251,6 +3254,21 @@ function renderBookings(){
 async function markCheckedIn(id){
   try { await updateDoc(doc(db,'bookings',id), { checkedIn:true, checkedInAt: serverTimestamp() }); logAudit('BOOKING_CHECKEDIN', id); toast('Marked checked-in'); }
   catch (ex) { fail(ex, 'mark that check-in'); }
+}
+async function markCheckedOut(id){
+  const b = BOOKINGS.find(x => x.id === id); if (!b) return;
+  const ok = await phConfirm({
+    title: 'Check out ' + b.guestName + '?',
+    body: 'This marks the stay complete and automatically emails the guest a Thank You message with a Rating/Review link and Instagram tag (@padharo_house).',
+    okText: 'Check-out & send email'
+  });
+  if (!ok) return;
+  try {
+    await updateDoc(doc(db,'bookings',id), { checkedOut:true, checkedOutAt: serverTimestamp(), checkedOutBy: ME.email });
+    logAudit('BOOKING_CHECKEDOUT', b.guestName + ' · ' + (b.bookingId||''));
+    fireBookingEmail('CHECKOUT', { ...b, checkedOut:true });
+    toast('Checked out — thank-you & review email sent!');
+  } catch (ex) { fail(ex, 'mark that check-out'); }
 }
 /* payment method + reference, as submitted by the guest */
 function payCell(b){
@@ -3326,7 +3344,12 @@ async function verifyUtr(id){
       patch.advancePaid = claimed;
     }
   }
-  try { await updateDoc(doc(db,'bookings',id), patch); toast('Payment verified'); }
+  try {
+    await updateDoc(doc(db,'bookings',id), patch);
+    logAudit('BOOKING_CONFIRMED', b.guestName + ' · ' + (utr||''));
+    fireBookingEmail('CONFIRMED', { ...b, ...patch });
+    toast('Payment verified — confirmation email sent');
+  }
   catch (ex) { fail(ex, 'verify that payment'); }
 }
 
@@ -3591,6 +3614,7 @@ const EM_EVENTS = [
   ['BOOKING',   'New website booking'],
   ['CONFIRMED', 'Booking confirmed'],
   ['DECLINED',  'Booking declined'],
+  ['CHECKOUT',  'Check-out & review request'],
   ['ENQUIRY',   'Website enquiry']
 ];
 const EM_ROLES = ['super_admin','manager','caretaker','accountant'];
@@ -3635,7 +3659,10 @@ async function fireBookingEmail(type, b){
     if (u.role === 'caretaker') notifyCaretaker.push(u.email);
     else notifyFull.push(u.email);
   });
-  if (roles.includes('super_admin') && SITE.email) notifyFull.push(SITE.email);
+  if (roles.includes('super_admin')) {
+    const ownerEmail = (SITE.email || 'padharohouse@gmail.com').trim();
+    if (ownerEmail) notifyFull.push(ownerEmail);
+  }
   const payload = {
     type,
     sendGuest: routing.sendGuest,
@@ -3730,12 +3757,13 @@ $('bkSave').addEventListener('click', async () => {
     if (id) { await updateDoc(doc(db,'bookings',id), data); toast('Booking updated'); }
     else {
       data.bookingId = await nextAdminBookingRef(data.source);
-      data.status = 'CONFIRMED';
+      const isVerified = !!data.utrVerified;
+      data.status = isVerified ? 'CONFIRMED' : 'PENDING_VERIFICATION';
       data.createdAt = serverTimestamp(); data.dispatch = {};
       await addDoc(collection(db,'bookings'), data);
       ref = data.bookingId;
-      fireBookingEmail('CONFIRMED', data);
-      toast('Booking added (' + data.bookingId + ')');
+      fireBookingEmail(isVerified ? 'CONFIRMED' : 'BOOKING', data);
+      toast('Booking added (' + data.bookingId + (isVerified ? ' · Confirmed)' : ' · Pending verification)'));
     }
     try { await syncBlocks(ref, prev ? prev.blockedDates : [], nights, data.cancelled); }
     catch (ex2) { console.warn('block sync failed', ex2); toast('Booking saved, but the calendar block failed'); }

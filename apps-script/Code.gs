@@ -17,6 +17,7 @@
  *   - "BOOKING"   : New website booking request (pending payment verification)
  *   - "CONFIRMED" : Admin verified payment & confirmed the booking
  *   - "DECLINED"  : Admin declined request & released dates
+ *   - "CHECKOUT"  : Guest checked out (thank you + review + Instagram tag)
  *   - "ENQUIRY"   : Website enquiry / contact form submission
  *   - "TEST"      : One-click test email from Admin console
  *
@@ -38,6 +39,7 @@ var DEFAULT_EVENT_ROLES = {
   BOOKING:   ['super_admin', 'manager', 'accountant'],
   CONFIRMED: ['super_admin', 'manager', 'caretaker', 'accountant'],
   DECLINED:  ['super_admin', 'manager', 'accountant'],
+  CHECKOUT:  ['super_admin', 'manager'],
   ENQUIRY:   ['super_admin', 'manager'],
   TEST:      ['super_admin']
 };
@@ -138,6 +140,16 @@ function metaFor(type, audience) {
         : 'We are sorry — we could not confirm your requested dates this time. If any payment was initiated, please reply or message us on WhatsApp and we will assist you immediately.'
     };
   }
+  if (type === 'CHECKOUT') {
+    return {
+      pill: 'THANK YOU FOR STAYING',
+      pillBg: '#A0472A',
+      title: isTeam ? 'Guest Checked Out — Review Request Sent' : 'Thank you for staying with us!',
+      lead: isTeam
+        ? 'The guest has been marked checked out and automatically received our thank-you email with the rating &amp; Instagram tag link.'
+        : 'It was a true joy hosting you at <b>Padharo House</b> opposite Amer Fort. We hope you carried home peaceful mornings and unforgettable Jaipur memories!<br><br>If you loved your stay, we would be grateful for a quick <b>rating &amp; honest review</b> — and do <b>tag us @padharo_house on Instagram</b> with your favourite fort-view moments!'
+    };
+  }
   if (type === 'ENQUIRY') {
     return {
       pill: 'NEW ENQUIRY',
@@ -170,7 +182,7 @@ function metaFor(type, audience) {
 function buildEmailHtml(type, d, audience) {
   var m = metaFor(type, audience);
   var hideMoney = (audience === 'caretaker');
-  var isBooking = (type === 'BOOKING' || type === 'CONFIRMED' || type === 'DECLINED');
+  var isBooking = (type === 'BOOKING' || type === 'CONFIRMED' || type === 'DECLINED' || type === 'CHECKOUT');
   var mapLink = d.mapLink || BRAND.mapUrl;
   var hostPhone = d.hostPhone || BRAND.phone;
   var waDigits = String(hostPhone).replace(/\D/g, '') || BRAND.waNum;
@@ -245,7 +257,13 @@ function buildEmailHtml(type, d, audience) {
 
   // Heritage Mini-Guide Strip (for guest booking emails)
   var heritageStrip = '';
-  if (audience === 'guest' && type !== 'DECLINED') {
+  if (audience === 'guest' && type === 'CHECKOUT') {
+    heritageStrip =
+      '<div style="background:#FAF3E8;border-radius:14px;padding:16px 18px;margin:18px 0 6px;border:1px solid #EADBC6;text-align:center">' +
+        '<div style="font-size:11px;letter-spacing:.16em;color:#A0472A;font-weight:700;text-transform:uppercase;margin-bottom:6px">Share Your Story</div>' +
+        '<div style="font-size:13px;color:#3A3027;line-height:1.6">Tell future travellers about the Amer Fort views, peaceful suite, or your favourite moment at Padharo House — and tag <b>@padharo_house</b> so we can feature your photo!</div>' +
+      '</div>';
+  } else if (audience === 'guest' && type !== 'DECLINED') {
     heritageStrip =
       '<div style="background:#FAF3E8;border-radius:14px;padding:16px 18px;margin:22px 0 6px;border:1px solid #EADBC6">' +
         '<div style="font-size:11px;letter-spacing:.16em;color:#A0472A;font-weight:700;text-transform:uppercase;margin-bottom:8px">The Amer Heritage Circle · Within 4 km</div>' +
@@ -263,9 +281,13 @@ function buildEmailHtml(type, d, audience) {
   // Action buttons
   var primaryBtn = (audience !== 'guest')
     ? '<a href="' + BRAND.siteUrl + '/admin#bookings" style="display:inline-block;background:#A0472A;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Open Admin Console</a>'
-    : '<a href="' + mapLink + '" style="display:inline-block;background:#A0472A;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Open Google Maps Pin</a>';
+    : (type === 'CHECKOUT'
+        ? '<a href="' + BRAND.siteUrl + '/#reviews" style="display:inline-block;background:#A0472A;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Rate Your Stay &amp; Review</a>'
+        : '<a href="' + mapLink + '" style="display:inline-block;background:#A0472A;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Open Google Maps Pin</a>');
 
-  var secondaryBtn = '<a href="' + waLink + '" style="display:inline-block;background:#25D366;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Chat on WhatsApp</a>';
+  var secondaryBtn = (audience === 'guest' && type === 'CHECKOUT')
+    ? '<a href="https://www.instagram.com/padharo_house" style="display:inline-block;background:#E1306C;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Tag @padharo_house</a>'
+    : '<a href="' + waLink + '" style="display:inline-block;background:#25D366;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Chat on WhatsApp</a>';
 
   return '<!doctype html><html><body style="margin:0;padding:0;background:#F3ECE2;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3ECE2;padding:24px 12px">' +
@@ -334,6 +356,7 @@ function subjectFor(type, d, audience) {
   if (audience === 'guest') {
     if (type === 'CONFIRMED') return 'Padharo House — Booking' + ref + ' CONFIRMED! Your Amer Fort retreat awaits';
     if (type === 'DECLINED')  return 'Padharo House — Update on your booking request' + ref;
+    if (type === 'CHECKOUT')  return 'Thank you for staying at Padharo House — share your memories!';
     if (type === 'ENQUIRY')   return 'Padharo House — We received your enquiry';
     return 'Padharo House — Booking' + ref + ' received (awaiting verification)';
   }
@@ -342,6 +365,7 @@ function subjectFor(type, d, audience) {
   }
   if (type === 'CONFIRMED') return 'CONFIRMED' + ref + ' — ' + name + ' (' + fmtInr(d.totalAmount) + ')';
   if (type === 'DECLINED')  return 'DECLINED' + ref + ' — ' + name + ' (dates released)';
+  if (type === 'CHECKOUT')  return 'CHECKED OUT' + ref + ' — ' + name + ' (review request sent)';
   if (type === 'ENQUIRY')   return 'New Enquiry — ' + name + ' (' + (d.phone || '') + ')';
   if (type === 'TEST')      return 'Padharo House — Email automation test successful';
   return 'NEW BOOKING' + ref + ' — ' + name + ' (verify ' + (d.paymentRef || d.utr || 'payment') + ')';
