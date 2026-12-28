@@ -40,3 +40,5 @@
 - [Privacy Policy](https://padharohouse.in/privacy.html)
 - [Terms & House Rules](https://padharohouse.in/terms.html)
 - [Cancellation & Refund Policy](https://padharohouse.in/cancellation-refund.html)
+- [HTML Sitemap](https://padharohouse.in/sitemap.html)
+- [Structured Entity Map (JSON-LD)](https://padharohouse.in/entity-map.json)

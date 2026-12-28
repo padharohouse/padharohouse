@@ -1,0 +1,145 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://padharohouse.in/#website",
+      "url": "https://padharohouse.in/",
+      "name": "Padharo House",
+      "description": "Official website of Padharo House — an exclusive single-suite luxury boutique heritage homestay opposite Amer Fort, Jaipur, Rajasthan.",
+      "inLanguage": "en-IN",
+      "publisher": { "@id": "https://padharohouse.in/#property" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://padharohouse.in/#host",
+      "name": "Pankaj Gupta",
+      "jobTitle": "Owner & Host",
+      "worksFor": { "@id": "https://padharohouse.in/#property" },
+      "email": "mailto:padharohouse@gmail.com",
+      "telephone": "+919461884005"
+    },
+    {
+      "@type": "LodgingBusiness",
+      "@id": "https://padharohouse.in/#property",
+      "name": "Padharo House",
+      "legalName": "Padharo House",
+      "taxID": "08BEPPG3869F1Z4",
+      "url": "https://padharohouse.in/",
+      "description": "Exclusive single-suite luxury boutique heritage homestay located directly opposite Amer Fort (50 m walk) in Amer, Jaipur, Rajasthan. Private entire-house stay with panoramic Jaigarh Fort views, carved hanging jhula, and arched jharokha windows.",
+      "disambiguatingDescription": "The official Padharo House opposite Amer Fort in Amer, Jaipur (GSTIN 08BEPPG3869F1Z4). Not affiliated with unrelated budget guesthouses or rooms using a similar name elsewhere in Jaipur or on third-party portals.",
+      "priceRange": "₹₹₹",
+      "currenciesAccepted": "INR",
+      "paymentAccepted": "UPI, Bank Transfer, Direct Online Booking",
+      "checkinTime": "14:00",
+      "checkoutTime": "11:00",
+      "numberOfRooms": 1,
+      "petsAllowed": false,
+      "telephone": "+919461884005",
+      "email": "padharohouse@gmail.com",
+      "image": [
+        "https://padharohouse.in/assets/img/padharo-house-amer-fort-view-swing.jpg",
+        "https://padharohouse.in/assets/img/padharo-house-jharokha-lounge-fort-view.jpg",
+        "https://padharohouse.in/assets/img/padharo-house-amber-suite-arched-bedroom.jpg",
+        "https://padharohouse.in/assets/img/padharo-house-heritage-dining-skylight.jpg"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Opposite Amer Fort",
+        "addressLocality": "Amer, Jaipur",
+        "addressRegion": "Rajasthan",
+        "postalCode": "302028",
+        "addressCountry": "IN"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 26.987683983961603,
+        "longitude": 75.8550010443521
+      },
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=26.987683983961603,75.8550010443521",
+      "founder": { "@id": "https://padharohouse.in/#host" },
+      "sameAs": [
+        "https://www.instagram.com/padharo_house",
+        "https://wa.me/919461884005"
+      ],
+      "areaServed": [
+        { "@type": "Place", "name": "Amer, Jaipur" },
+        { "@type": "City", "name": "Jaipur" },
+        { "@type": "State", "name": "Rajasthan" },
+        { "@type": "Country", "name": "India" }
+      ],
+      "potentialAction": {
+        "@type": "ReserveAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://padharohouse.in/booking.html",
+          "actionPlatform": [
+            "http://schema.org/DesktopWebPlatform",
+            "http://schema.org/MobileWebPlatform"
+          ]
+        },
+        "result": {
+          "@type": "LodgingReservation",
+          "name": "Direct Suite Reservation at Padharo House"
+        }
+      },
+      "containedInPlace": {
+        "@type": "AdministrativeArea",
+        "name": "Amer, Jaipur, Rajasthan 302028, India"
+      },
+      "subjectOf": [
+        { "@type": "WebPage", "url": "https://padharohouse.in/booking.html", "name": "Book Direct" },
+        { "@type": "WebPage", "url": "https://padharohouse.in/day-at-padharo.html", "name": "A Day at Padharo House" },
+        { "@type": "Blog", "url": "https://padharohouse.in/blog.html", "name": "Padharo House Travel Journal" },
+        { "@type": "WebPage", "url": "https://padharohouse.in/sitemap.html", "name": "HTML Sitemap" },
+        { "@type": "DigitalDocument", "url": "https://padharohouse.in/llms.txt", "name": "AI Instructions & Property Facts" }
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Nearby Heritage Guides (The Amer Heritage Circle)",
+        "itemListElement": [
+          { "@id": "https://padharohouse.in/amer-fort.html#landmark" },
+          { "@id": "https://padharohouse.in/jaigarh-fort.html#landmark" },
+          { "@id": "https://padharohouse.in/panna-meena-ka-kund.html#landmark" },
+          { "@id": "https://padharohouse.in/jagat-shiromani.html#landmark" },
+          { "@id": "https://padharohouse.in/sagar-lake.html#landmark" }
+        ]
+      }
+    },
+    {
+      "@type": "LandmarksOrHistoricalBuildings",
+      "@id": "https://padharohouse.in/amer-fort.html#landmark",
+      "name": "Amer Fort (Amber Fort)",
+      "url": "https://padharohouse.in/amer-fort.html",
+      "description": "UNESCO World Heritage hilltop palace-fort located roughly 50 metres directly opposite Padharo House."
+    },
+    {
+      "@type": "LandmarksOrHistoricalBuildings",
+      "@id": "https://padharohouse.in/jaigarh-fort.html#landmark",
+      "name": "Jaigarh Fort",
+      "url": "https://padharohouse.in/jaigarh-fort.html",
+      "description": "18th-century Aravalli ridge fortress overlooking Amer Fort and directly visible from Padharo House."
+    },
+    {
+      "@type": "LandmarksOrHistoricalBuildings",
+      "@id": "https://padharohouse.in/panna-meena-ka-kund.html#landmark",
+      "name": "Panna Meena ka Kund",
+      "url": "https://padharohouse.in/panna-meena-ka-kund.html",
+      "description": "16th-century symmetrical geometric stepwell located minutes from Padharo House in Amer."
+    },
+    {
+      "@type": "LandmarksOrHistoricalBuildings",
+      "@id": "https://padharohouse.in/jagat-shiromani.html#landmark",
+      "name": "Jagat Shiromani Temple",
+      "url": "https://padharohouse.in/jagat-shiromani.html",
+      "description": "Ornate marble & sandstone temple dedicated to Krishna, Vishnu, and Meera Bai in Amer town."
+    },
+    {
+      "@type": "TouristAttraction",
+      "@id": "https://padharohouse.in/sagar-lake.html#landmark",
+      "name": "Sagar Lake",
+      "url": "https://padharohouse.in/sagar-lake.html",
+      "description": "Quiet historic Aravalli hill lake nestled behind Jaigarh Fort, within 4 km of Padharo House."
+    }
+  ]
+}
