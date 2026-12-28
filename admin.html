@@ -1271,6 +1271,7 @@
         <div id="uPerms" class="space-y-2"></div>
       </div>
       <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" id="uActive" class="w-4 h-4 accent-[#A0472A]" checked /><span class="text-sm font-semibold">Account active</span></label>
+      <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" id="uEmails" class="w-4 h-4 accent-[#1f7a43]" checked /><span class="text-sm font-semibold">Receive automatic booking emails <span class="text-xs font-normal text-muted">(untick to stop emails for this person)</span></span></label>
       <div id="userErr" class="err" hidden></div>
     </div>
     <div class="px-5 py-4 border-t border-[#f1e9dd] flex gap-2 sticky bottom-0 bg-white">
@@ -3626,7 +3627,7 @@ async function fireBookingEmail(type, b){
   if (!url || !/\/exec(\?|$)/.test(url)) return false;
   const routing = getEmailRouting();
   const roles = routing.events[type] || ['super_admin'];
-  const activeTeam = (TEAM || []).filter(u => u.active !== false && u.email);
+  const activeTeam = (TEAM || []).filter(u => u.active !== false && u.receiveEmails !== false && u.email);
   const notifyFull = [];
   const notifyCaretaker = [];
   activeTeam.forEach(u => {
@@ -3678,7 +3679,7 @@ $('emTestBtn')?.addEventListener('click', () => {
 });
 $('emCopyRoles')?.addEventListener('click', () => {
   const byRole = { super_admin:[], manager:[], caretaker:[], accountant:[] };
-  (TEAM || []).filter(u => u.active !== false && u.email).forEach(u => {
+  (TEAM || []).filter(u => u.active !== false && u.receiveEmails !== false && u.email).forEach(u => {
     if (byRole[u.role]) byRole[u.role].push(u.email);
   });
   const snippet = 'var ROLE_RECIPIENTS = ' + JSON.stringify(byRole, null, 2) + ';';
@@ -4430,7 +4431,14 @@ function renderTeam(){
         ${perms.viewRevenue ? '' : '<span class="bdg bdg-amber">money hidden</span><br>'}
         ${on.length} of ${ALL_PERMS.length} permissions
       </td>
-      <td>${suspended ? '<span class="bdg bdg-red">Suspended</span>' : '<span class="bdg bdg-green">Active</span>'}</td>
+      <td>
+        ${suspended ? '<span class="bdg bdg-red">Suspended</span>' : '<span class="bdg bdg-green">Active</span>'}
+        <div class="mt-1">
+          <button type="button" class="bdg ${u.receiveEmails === false ? 'bdg-gray' : 'bdg-blue'} cursor-pointer border-0" data-u-mail="${u.id}" ${ME.role === 'super_admin' ? '' : 'disabled'} title="Click to toggle automatic booking emails">
+            ${u.receiveEmails === false ? 'Emails OFF' : 'Emails ON'}
+          </button>
+        </div>
+      </td>
       <td>
         <div class="flex gap-1.5 flex-wrap justify-end" ${ME.role === 'super_admin' ? '' : 'hidden'}>
           <button class="btn btn-g" data-u-edit="${u.id}" title="Change role & permissions"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></button>
@@ -4443,6 +4451,7 @@ function renderTeam(){
     </tr>`;
   }).join('');
   $('teamBody').querySelectorAll('[data-u-edit]').forEach(b => b.addEventListener('click', () => openUser(b.dataset.uEdit)));
+  $('teamBody').querySelectorAll('[data-u-mail]').forEach(b => b.addEventListener('click', () => toggleUserEmails(b.dataset.uMail)));
   $('teamBody').querySelectorAll('[data-u-toggle]').forEach(b => b.addEventListener('click', () => toggleUser(b.dataset.uToggle)));
   $('teamBody').querySelectorAll('[data-u-reset]').forEach(b => b.addEventListener('click', () => resetPw(b.dataset.uReset)));
   $('teamBody').querySelectorAll('[data-u-send]').forEach(b => b.addEventListener('click', () => sendCreds(b.dataset.uSend)));
@@ -4469,6 +4478,16 @@ $('uPwGen').addEventListener('click', () => {
   $('uPw').value = Array.from({length:12}, () => cs[Math.floor(Math.random()*cs.length)]).join('');
 });
 
+async function toggleUserEmails(uid){
+  const u = TEAM.find(x => x.id === uid); if (!u) return;
+  const next = u.receiveEmails === false; // toggle ON <-> OFF
+  try {
+    await updateDoc(doc(db,'users',uid), { receiveEmails: next, updatedAt: serverTimestamp(), updatedBy: ME.email });
+    logAudit('USER_EMAIL_PREF', (u.name || u.email) + ' → emails ' + (next ? 'ON' : 'OFF'));
+    toast((u.name || u.email) + ': automatic emails ' + (next ? 'enabled' : 'stopped'));
+  } catch (ex) { fail(ex, 'update email setting'); }
+}
+
 function openUser(uid){
   const u = uid ? TEAM.find(x => x.id === uid) : null;
   $('userErr').hidden = true;
@@ -4482,6 +4501,7 @@ function openUser(uid){
   $('uPwWrap').hidden = !!u;                      // only on creation
   $('uRole').value = u?.role || 'manager';
   $('uActive').checked = u ? u.active !== false : true;
+  $('uEmails').checked = u ? u.receiveEmails !== false : true;
   paintPermBoxes($('uRole').value, u?.permissions);
   $('uDelete').hidden = !(u && u.id !== ME.uid);
   $('userModal').classList.add('open'); icons();
@@ -4498,6 +4518,7 @@ $('uSave').addEventListener('click', async () => {
   const role = $('uRole').value, pw = $('uPw').value;
   const permissions = readPermBoxes();
   const active = $('uActive').checked;
+  const receiveEmails = $('uEmails').checked;
 
   if (name.length < 2) { err.textContent = 'Please enter the person’s full name.'; err.hidden = false; return; }
   if (!uid && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Please enter a valid email address.'; err.hidden = false; return; }
@@ -4512,8 +4533,8 @@ $('uSave').addEventListener('click', async () => {
 
   try {
     if (uid) {
-      await updateDoc(doc(db,'users',uid), { name, phone, role, permissions, active, updatedAt: serverTimestamp(), updatedBy: ME.email });
-      logAudit('USER_UPDATED', name + ' → ' + role + (active ? '' : ' (suspended)'));
+      await updateDoc(doc(db,'users',uid), { name, phone, role, permissions, active, receiveEmails, updatedAt: serverTimestamp(), updatedBy: ME.email });
+      logAudit('USER_UPDATED', name + ' → ' + role + (active ? '' : ' (suspended)') + (receiveEmails ? '' : ' (emails off)'));
       toast('Team member updated');
     } else {
       // create the auth account on the secondary instance so our session survives
@@ -4522,7 +4543,7 @@ $('uSave').addEventListener('click', async () => {
       const newUid = cred.user.uid;
       try { await signOut(sAuth); } catch(e){}
       await setDoc(doc(db,'users',newUid), {
-        name, email, phone, role, permissions, active: true,
+        name, email, phone, role, permissions, active: true, receiveEmails,
         createdAt: serverTimestamp(), createdBy: ME.email
       });
       logAudit('USER_CREATED', name + ' (' + email + ') as ' + role);
