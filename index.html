@@ -1102,6 +1102,14 @@
           status: 'pending', active: false,
           createdAt: serverTimestamp()
         });
+        const emRouting = S('emailRouting') || {};
+        sendWebhook({
+          type: 'REVIEW',
+          sendGuest: false,
+          roles: (emRouting.events && emRouting.events.REVIEW) ? emRouting.events.REVIEW : ['super_admin', 'manager'],
+          guestName: name, city, rating, message: text,
+          hostEmail: S('email'), hostPhone: S('displayPhone')
+        }).catch(() => {});
         revForm.hidden = true;
         document.getElementById('rvDone').hidden = false;
       } catch (ex) {

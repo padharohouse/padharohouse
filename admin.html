@@ -1791,6 +1791,7 @@ const SITE_DEFAULTS = {
       CONFIRMED: ['super_admin','manager','caretaker','accountant'],
       DECLINED:  ['super_admin','manager','accountant'],
       CHECKOUT:  ['super_admin','manager'],
+      REVIEW:    ['super_admin','manager'],
       ENQUIRY:   ['super_admin','manager']
     }
   },
@@ -3615,6 +3616,7 @@ const EM_EVENTS = [
   ['CONFIRMED', 'Booking confirmed'],
   ['DECLINED',  'Booking declined'],
   ['CHECKOUT',  'Check-out & review request'],
+  ['REVIEW',    'New guest feedback / review'],
   ['ENQUIRY',   'Website enquiry']
 ];
 const EM_ROLES = ['super_admin','manager','caretaker','accountant'];

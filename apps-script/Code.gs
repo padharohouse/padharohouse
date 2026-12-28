@@ -18,6 +18,7 @@
  *   - "CONFIRMED" : Admin verified payment & confirmed the booking
  *   - "DECLINED"  : Admin declined request & released dates
  *   - "CHECKOUT"  : Guest checked out (thank you + review + Instagram tag)
+ *   - "REVIEW"    : Guest submitted rating & feedback (verify & publish)
  *   - "ENQUIRY"   : Website enquiry / contact form submission
  *   - "TEST"      : One-click test email from Admin console
  *
@@ -40,6 +41,7 @@ var DEFAULT_EVENT_ROLES = {
   CONFIRMED: ['super_admin', 'manager', 'caretaker', 'accountant'],
   DECLINED:  ['super_admin', 'manager', 'accountant'],
   CHECKOUT:  ['super_admin', 'manager'],
+  REVIEW:    ['super_admin', 'manager'],
   ENQUIRY:   ['super_admin', 'manager'],
   TEST:      ['super_admin']
 };
@@ -150,6 +152,14 @@ function metaFor(type, audience) {
         : 'It was a true joy hosting you at <b>Padharo House</b> opposite Amer Fort. We hope you carried home peaceful mornings and unforgettable Jaipur memories!<br><br>If you loved your stay, we would be grateful for a quick <b>rating &amp; honest review</b> — and do <b>tag us @padharo_house on Instagram</b> with your favourite fort-view moments!'
     };
   }
+  if (type === 'REVIEW') {
+    return {
+      pill: 'NEW GUEST REVIEW',
+      pillBg: '#C0923B',
+      title: 'New rating &amp; feedback awaiting review',
+      lead: 'A guest just submitted a rating &amp; review on padharohouse.in. Open <b>Admin &rarr; Feedback &amp; Reviews</b> to verify and publish it live on the website!'
+    };
+  }
   if (type === 'ENQUIRY') {
     return {
       pill: 'NEW ENQUIRY',
@@ -235,6 +245,14 @@ function buildEmailHtml(type, d, audience) {
       rows.push(['Amount claimed / paid', '<span style="color:#1f7a43">' + fmtInr(d.advanceClaimed != null ? d.advanceClaimed : d.advancePaid) + '</span>']);
       rows.push(['Balance at check-in', fmtInr(d.balanceDue)]);
     }
+  } else if (type === 'REVIEW') {
+    var rNum = Math.max(1, Math.min(5, Number(d.rating) || 5));
+    var stars = '';
+    for (var si = 0; si < 5; si++) stars += si < rNum ? '&#9733;' : '&#9734;';
+    rows.push(['Guest name', guestName]);
+    if (d.city) rows.push(['City / Origin', escHtml(d.city)]);
+    rows.push(['Rating', '<span style="color:#C0923B;font-size:16px;letter-spacing:2px">' + stars + '</span> <span style="color:#2B211A">(' + rNum + '/5)</span>']);
+    rows.push(['Feedback', escHtml(d.message || '—')]);
   } else if (type === 'ENQUIRY') {
     rows.push(['Name', guestName]);
     rows.push(['Phone', escHtml(d.phone || '—')]);
@@ -280,7 +298,7 @@ function buildEmailHtml(type, d, audience) {
 
   // Action buttons
   var primaryBtn = (audience !== 'guest')
-    ? '<a href="' + BRAND.siteUrl + '/admin#bookings" style="display:inline-block;background:#A0472A;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Open Admin Console</a>'
+    ? '<a href="' + BRAND.siteUrl + (type === 'REVIEW' ? '/admin#reviews' : '/admin#bookings') + '" style="display:inline-block;background:#A0472A;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">' + (type === 'REVIEW' ? 'Verify &amp; Publish Review' : 'Open Admin Console') + '</a>'
     : (type === 'CHECKOUT'
         ? '<a href="' + BRAND.siteUrl + '/#reviews" style="display:inline-block;background:#A0472A;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Rate Your Stay &amp; Review</a>'
         : '<a href="' + mapLink + '" style="display:inline-block;background:#A0472A;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;margin:4px 6px">Open Google Maps Pin</a>');
@@ -366,6 +384,7 @@ function subjectFor(type, d, audience) {
   if (type === 'CONFIRMED') return 'CONFIRMED' + ref + ' — ' + name + ' (' + fmtInr(d.totalAmount) + ')';
   if (type === 'DECLINED')  return 'DECLINED' + ref + ' — ' + name + ' (dates released)';
   if (type === 'CHECKOUT')  return 'CHECKED OUT' + ref + ' — ' + name + ' (review request sent)';
+  if (type === 'REVIEW')    return 'NEW ' + (Number(d.rating) || 5) + '★ REVIEW — ' + name + (d.city ? ' (' + d.city + ')' : '');
   if (type === 'ENQUIRY')   return 'New Enquiry — ' + name + ' (' + (d.phone || '') + ')';
   if (type === 'TEST')      return 'Padharo House — Email automation test successful';
   return 'NEW BOOKING' + ref + ' — ' + name + ' (verify ' + (d.paymentRef || d.utr || 'payment') + ')';
