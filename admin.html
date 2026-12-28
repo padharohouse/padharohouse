@@ -3621,10 +3621,10 @@ const EM_EVENTS = [
 ];
 const EM_ROLES = ['super_admin','manager','caretaker','accountant'];
 function getEmailRouting(){
-  const r = SITE.emailRouting || DEFAULTS.emailRouting;
+  const r = SITE.emailRouting || SITE_DEFAULTS.emailRouting;
   return {
     sendGuest: r.sendGuest !== false,
-    events: { ...DEFAULTS.emailRouting.events, ...(r.events || {}) }
+    events: { ...SITE_DEFAULTS.emailRouting.events, ...(r.events || {}) }
   };
 }
 function paintEmailRouting(){
