@@ -3649,8 +3649,12 @@ function readEmailRouting(){
   return { sendGuest: $('emGuestOn') ? $('emGuestOn').checked : true, events };
 }
 async function fireBookingEmail(type, b){
-  const url = String(SITE.googleAppsScriptWebhookUrl || '').trim();
-  if (!url || !/\/exec(\?|$)/.test(url)) return false;
+  const url = String(SITE.googleAppsScriptWebhookUrl || $('sWebhook')?.value || '').trim();
+  if (!url || !/\/exec(\?|$)/.test(url)) {
+    toast('Email not sent — paste & save your /exec URL in Site & Brand → Email webhook');
+    console.warn('Email skipped: missing/invalid webhook URL in SITE.googleAppsScriptWebhookUrl');
+    return false;
+  }
   const routing = getEmailRouting();
   const roles = routing.events[type] || ['super_admin'];
   const activeTeam = (TEAM || []).filter(u => u.active !== false && u.receiveEmails !== false && u.email);
@@ -3723,11 +3727,24 @@ $('bkSave').addEventListener('click', async () => {
   const ci = $('fIn').value, co = $('fOut').value;
   if (!name || !phone || !ci || !co) { err.textContent = 'Guest name, phone, check-in and check-out are required.'; err.hidden = false; return; }
   if (nightsBetween(ci,co) < 1) { err.textContent = 'Check-out must be at least one night after check-in.'; err.hidden = false; return; }
-  err.hidden = true;
 
   const id = $('fId').value;
   const prev = id ? BOOKINGS.find(x => x.id === id) : null;
   const nights = nightList(ci, co);
+
+  // Prevent double-booking the single suite on overlapping dates
+  if (!$('fCancelled').checked) {
+    const conflict = BOOKINGS.find(b => {
+      if (b.cancelled || b.id === id) return false;
+      const taken = (b.blockedDates && b.blockedDates.length) ? b.blockedDates : nightList(b.checkIn, b.checkOut);
+      return nights.some(d => taken.includes(d));
+    });
+    if (conflict) {
+      err.textContent = `Double-booking blocked: these dates overlap with ${conflict.bookingId || conflict.id} (${conflict.guestName || 'Guest'} · ${fmtShort(conflict.checkIn)} → ${fmtShort(conflict.checkOut)}).`;
+      err.hidden = false; return;
+    }
+  }
+  err.hidden = true;
   const picked = selectedModalPkgs();
   const data = {
     guestName: name, phone,
