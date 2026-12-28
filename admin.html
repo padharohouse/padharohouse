@@ -3868,12 +3868,18 @@ function dispatchRow(kind, rec){
       <div class="min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <b>${esc(rec.guestName || rec.name || 'Unnamed')}</b>
-          <span class="bdg ${kind === 'booking' ? 'bdg-blue' : 'bdg-amber'}">${kind === 'booking' ? 'Booking' : 'Lead'}</span>
+          <span class="bdg ${kind === 'booking' ? 'bdg-blue' : 'bdg-amber'}">${kind === 'booking' ? 'Booking' : 'Enquiry / Lead'}</span>
           ${kind === 'booking' ? `<span class="bdg bdg-gray">${esc(phaseOf(rec))}</span>` : ''}
+          ${kind === 'lead' && rec.repliedAt ? `<span class="bdg bdg-green">Replied</span>` : ''}
         </div>
-        <div class="text-xs text-muted mt-1">${esc(rec.phone || 'no phone')} · ${sub}</div>
+        <div class="text-xs text-muted mt-1">${esc(rec.phone || 'no phone')}${rec.email ? ' · ' + esc(rec.email) : ''} · ${sub}</div>
+        ${kind === 'lead' && rec.message ? `<div class="text-xs mt-2 bg-cream/70 border border-[#efe4d4] rounded-lg px-3 py-2 text-ink">${esc(rec.message)}</div>` : ''}
+        ${kind === 'lead' && rec.replyText ? `<div class="text-[11px] mt-1.5 text-[#1f7a43]"><b>Your reply:</b> ${esc(rec.replyText)}</div>` : ''}
       </div>
-      <a class="btn btn-g" href="https://wa.me/${waNumber(rec.phone)}" target="_blank" rel="noopener"><i data-lucide="message-circle" class="w-4 h-4"></i> Open chat</a>
+      <div class="flex gap-2 flex-wrap">
+        ${kind === 'lead' && rec.email ? `<button class="btn btn-p text-xs" type="button" data-reply-lead="${rec.id}"><i data-lucide="mail" class="w-4 h-4"></i> Reply by Email</button>` : ''}
+        <a class="btn btn-g" href="https://wa.me/${waNumber(rec.phone)}" target="_blank" rel="noopener"><i data-lucide="message-circle" class="w-4 h-4"></i> Open chat</a>
+      </div>
     </div>
     <div class="grid sm:grid-cols-2 gap-2 mt-3">
       ${btn('welcome','btn-o')}${btn('confirm','btn-p')}${btn('arrival','btn-o')}${btn('review','btn-g')}
@@ -3891,7 +3897,40 @@ function renderQueue(){
   box.innerHTML = bk.map(b => dispatchRow('booking', b)).join('') + ld.map(l => dispatchRow('lead', l)).join('');
   box.querySelectorAll('[data-disp]').forEach(b => b.addEventListener('click',
     () => dispatch(b.dataset.kind, b.dataset.disp, b.dataset.id)));
+  box.querySelectorAll('[data-reply-lead]').forEach(b => b.addEventListener('click',
+    () => replyToLeadEmail(b.dataset.replyLead)));
   icons();
+}
+async function replyToLeadEmail(id){
+  const rec = LEADS.find(l => l.id === id); if (!rec || !rec.email) return;
+  const reply = prompt('Reply by email to ' + (rec.name || rec.guestName || 'Guest') + ' (' + rec.email + '):\n\nTheir enquiry:\n' + (rec.message || '—') + '\n\nType your reply below:');
+  if (!reply || !reply.trim()) return;
+  const url = String(SITE.googleAppsScriptWebhookUrl || '').trim();
+  if (!url || !/\/exec(\?|$)/.test(url)) { toast('Configure your Apps Script /exec URL in Site & Brand first'); return; }
+  const text = reply.trim();
+  try {
+    await updateDoc(doc(db, 'leads', id), {
+      replyText: text, repliedAt: serverTimestamp(), repliedBy: ME.email
+    });
+    fetch(url, {
+      method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        type: 'ENQUIRY_REPLY',
+        sendGuest: true,
+        guestName: rec.name || rec.guestName || 'Guest',
+        email: rec.email,
+        phone: rec.phone || '',
+        dates: rec.dates || '',
+        message: rec.message || '',
+        replyText: text,
+        repliedBy: ME.name || ME.email || 'Padharo House Team',
+        hostEmail: SITE.email || 'padharohouse@gmail.com',
+        hostPhone: SITE.displayPhone || '+91 94618 84005'
+      })
+    });
+    logAudit('LEAD_REPLIED', (rec.name || rec.email));
+    toast('Reply emailed to ' + rec.email);
+  } catch (ex) { fail(ex, 'send that reply'); }
 }
 $('saveTpl').addEventListener('click', async () => {
   try {

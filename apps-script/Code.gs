@@ -19,8 +19,9 @@
  *   - "DECLINED"  : Admin declined request & released dates
  *   - "CHECKOUT"  : Guest checked out (thank you + review + Instagram tag)
  *   - "REVIEW"    : Guest submitted rating & feedback (verify & publish)
- *   - "ENQUIRY"   : Website enquiry / contact form submission
- *   - "TEST"      : One-click test email from Admin console
+ *   - "ENQUIRY"       : Website enquiry / contact form submission
+ *   - "ENQUIRY_REPLY" : Host replied to a guest enquiry from Admin
+ *   - "TEST"          : One-click test email from Admin console
  *
  * Privacy guarantee:
  *   - Caretakers automatically receive an ARRIVAL-ONLY email (all ₹ money hidden!).
@@ -160,6 +161,14 @@ function metaFor(type, audience) {
       lead: 'A guest just submitted a rating &amp; review on padharohouse.in. Open <b>Admin &rarr; Feedback &amp; Reviews</b> to verify and publish it live on the website!'
     };
   }
+  if (type === 'ENQUIRY_REPLY') {
+    return {
+      pill: 'REPLY FROM YOUR HOSTS',
+      pillBg: '#A0472A',
+      title: 'A personal reply to your enquiry',
+      lead: escHtml(d.replyText || '').replace(/\n/g, '<br>')
+    };
+  }
   if (type === 'ENQUIRY') {
     return {
       pill: 'NEW ENQUIRY',
@@ -253,6 +262,10 @@ function buildEmailHtml(type, d, audience) {
     if (d.city) rows.push(['City / Origin', escHtml(d.city)]);
     rows.push(['Rating', '<span style="color:#C0923B;font-size:16px;letter-spacing:2px">' + stars + '</span> <span style="color:#2B211A">(' + rNum + '/5)</span>']);
     rows.push(['Feedback', escHtml(d.message || '—')]);
+  } else if (type === 'ENQUIRY_REPLY') {
+    rows.push(['Your enquiry', escHtml(d.message || '—')]);
+    if (d.dates) rows.push(['Preferred dates', escHtml(d.dates)]);
+    rows.push(['Replied by', escHtml(d.repliedBy || 'Padharo House Team')]);
   } else if (type === 'ENQUIRY') {
     rows.push(['Name', guestName]);
     rows.push(['Phone', escHtml(d.phone || '—')]);
@@ -376,6 +389,7 @@ function subjectFor(type, d, audience) {
     if (type === 'DECLINED')  return 'Padharo House — Update on your booking request' + ref;
     if (type === 'CHECKOUT')  return 'Thank you for staying at Padharo House — share your memories!';
     if (type === 'ENQUIRY')   return 'Padharo House — We received your enquiry';
+    if (type === 'ENQUIRY_REPLY') return 'Re: Your enquiry — Padharo House, Amer Fort';
     return 'Padharo House — Booking' + ref + ' received (awaiting verification)';
   }
   if (audience === 'caretaker') {
@@ -411,7 +425,7 @@ function doPost(e) {
     }
 
     // 2. Role-based team emails (money hidden for caretakers!)
-    var rec = resolveRecipients(type, d);
+    var rec = (type === 'ENQUIRY_REPLY') ? { moneyEmails: [], caretakerEmails: [] } : resolveRecipients(type, d);
     rec.moneyEmails.forEach(function (email) {
       MailApp.sendEmail({
         to: email,
