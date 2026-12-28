@@ -644,6 +644,10 @@
             <option value="1">★ (1 / 5) — Needs improvement</option>
           </select>
           <textarea class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2 text-sm" rows="3" id="rvText" placeholder="How was your stay at Padharo House?" required></textarea>
+          <label class="flex items-start gap-2 text-xs text-muted cursor-pointer">
+            <input type="checkbox" id="rvConsent" class="mt-0.5 w-4 h-4 accent-[#A0472A] flex-none" />
+            <span>I confirm this is my honest stay experience and agree to the <a href="privacy.html" class="text-terra hover:underline">Privacy Policy</a> &amp; <a href="terms.html" class="text-terra hover:underline">Terms</a>.</span>
+          </label>
           <div id="rvErr" class="text-xs text-[#a12626]" hidden></div>
           <button type="submit" class="btn btn-primary text-sm w-full justify-center" id="rvBtn">Submit Feedback</button>
           <p class="text-[11px] text-muted text-center">Reviews are verified by our team before appearing publicly.</p>
@@ -736,6 +740,10 @@
           <label class="block text-xs font-semibold text-muted mb-1.5" for="eMsg">Message</label>
           <textarea class="w-full border border-[#e6d8c6] rounded-lg px-3 py-2.5" rows="3" id="eMsg" placeholder="How many guests, what you would love to do in Amer…"></textarea>
         </div>
+        <label class="flex items-start gap-2 text-xs text-muted cursor-pointer">
+          <input type="checkbox" id="eConsent" class="mt-0.5 w-4 h-4 accent-[#A0472A] flex-none" />
+          <span>I agree to be contacted regarding this enquiry and accept the <a href="privacy.html" class="text-terra hover:underline">Privacy Policy</a> &amp; <a href="terms.html" class="text-terra hover:underline">Terms</a>.</span>
+        </label>
         <div id="enqErr" class="text-sm text-[#a12626] bg-[#fdeaea] rounded-lg px-3 py-2" hidden></div>
         <div class="flex flex-wrap gap-3">
           <button type="submit" class="btn btn-primary" id="enqBtn">Send enquiry</button>
@@ -1095,6 +1103,10 @@
         err.textContent = 'Please enter your name and at least a short sentence about your stay.';
         err.hidden = false; return;
       }
+      if (!document.getElementById('rvConsent')?.checked) {
+        err.textContent = 'Please tick the consent box to submit your feedback.';
+        err.hidden = false; return;
+      }
       err.hidden = true; btn.disabled = true; btn.textContent = 'Submitting…';
       try {
         await addDoc(collection(db, 'reviews'), {
@@ -1258,6 +1270,10 @@
       const message = document.getElementById('eMsg').value.trim();
       if (name.length < 2 || phone.replace(/\D/g,'').length < 10) {
         err.textContent = 'Please enter your name and a valid phone number.';
+        err.hidden = false; return;
+      }
+      if (!document.getElementById('eConsent')?.checked) {
+        err.textContent = 'Please tick the consent box to agree to our Privacy Policy & Terms.';
         err.hidden = false; return;
       }
       err.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';

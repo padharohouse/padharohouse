@@ -190,6 +190,10 @@
                 <p class="text-[11px] mt-1" id="promoMsg"></p>
               </div>
             </div>
+            <label class="flex items-start gap-2.5 text-xs text-muted mt-4 cursor-pointer">
+              <input type="checkbox" id="gConsent" class="mt-0.5 w-4 h-4 accent-[#A0472A] flex-none" />
+              <span>I agree to the <a href="privacy.html" target="_blank" rel="noopener" class="text-terra font-semibold hover:underline">Privacy Policy</a>, <a href="terms.html" target="_blank" rel="noopener" class="text-terra font-semibold hover:underline">Terms &amp; House Rules</a>, and <a href="cancellation-refund.html" target="_blank" rel="noopener" class="text-terra font-semibold hover:underline">Cancellation &amp; Refund Policy</a>.</span>
+            </label>
             <div id="formErr" class="err mt-4" hidden></div>
             <button class="btn btn-primary w-full justify-center mt-5" id="toStep2">Continue to payment <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
           </div>
@@ -868,6 +872,7 @@ $('toStep2').addEventListener('click', async () => {
   if (phoneDigits(phone).length < 10) problems.push('enter a valid 10-digit phone number');
   if (!emailOk(email)) problems.push('enter a valid email address');
   if (!QUOTE || !QUOTE.total) problems.push('we could not price those dates — please message us');
+  if (!$('gConsent')?.checked) problems.push('agree to the Privacy Policy, Terms & Cancellation Policy');
   if (problems.length) { err.innerHTML = 'Please ' + problems.join(', ') + '.'; err.hidden = false; return; }
   err.hidden = true;
   const btn = $('toStep2');
