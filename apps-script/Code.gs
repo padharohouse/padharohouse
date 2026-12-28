@@ -119,7 +119,8 @@ function resolveRecipients(type, d) {
 }
 
 /* ---------------- Status Badges & Copy ---------------- */
-function metaFor(type, audience) {
+function metaFor(type, audience, d) {
+  d = d || {};
   var isTeam = audience !== 'guest';
   if (type === 'CONFIRMED') {
     return {
@@ -199,7 +200,7 @@ function metaFor(type, audience) {
 
 /* ---------------- Modern Illustrative HTML Email Builder ---------------- */
 function buildEmailHtml(type, d, audience) {
-  var m = metaFor(type, audience);
+  var m = metaFor(type, audience, d);
   var hideMoney = (audience === 'caretaker');
   var isBooking = (type === 'BOOKING' || type === 'CONFIRMED' || type === 'DECLINED' || type === 'CHECKOUT');
   var mapLink = d.mapLink || BRAND.mapUrl;
