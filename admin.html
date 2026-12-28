@@ -651,10 +651,36 @@
             </div>
 
             <div class="card p-6">
-              <h3 class="font-serif text-xl mb-1">Email webhook</h3>
-              <p class="text-xs text-muted mb-3">Google Apps Script web app URL that sends the confirmation emails.</p>
+              <h3 class="font-serif text-xl mb-1">Email webhook &amp; automation</h3>
+              <p class="text-xs text-muted mb-3">Google Apps Script web app URL (<code>apps-script/Code.gs</code>) that sends modern HTML emails to guests &amp; selected team roles.</p>
               <input class="inp font-mono text-xs" id="sWebhook" placeholder="https://script.google.com/macros/s/AKfy…/exec" />
-              <p class="text-[11px] text-muted mt-2">Must end in <code>/exec</code>. Leave blank to switch emails off (the site then falls back to WhatsApp).</p>
+              <p class="text-[11px] text-muted mt-2 mb-4">Must end in <code>/exec</code>. Leave blank to switch emails off (the site falls back to WhatsApp).</p>
+
+              <div class="border-t border-[#f1e9dd] pt-4 space-y-3">
+                <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                  <input type="checkbox" class="w-4 h-4 accent-[#A0472A]" id="emGuestOn" checked />
+                  Automatically email guests (booking received, confirmed, declined)
+                </label>
+                <div class="text-[11px] text-muted">Choose which team roles automatically receive each email <span class="text-terra">(caretaker emails automatically hide ₹ money)</span>:</div>
+                <div class="overflow-x-auto border border-[#f1e9dd] rounded-lg">
+                  <table class="w-full text-xs">
+                    <thead>
+                      <tr class="bg-cream/60 text-left">
+                        <th class="p-2 font-semibold">Event</th>
+                        <th class="p-2 text-center">Super Admin</th>
+                        <th class="p-2 text-center">Manager</th>
+                        <th class="p-2 text-center">Caretaker</th>
+                        <th class="p-2 text-center">Accountant</th>
+                      </tr>
+                    </thead>
+                    <tbody id="emRolesBody"></tbody>
+                  </table>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button class="btn btn-g text-xs py-1.5 px-3" type="button" id="emTestBtn"><i data-lucide="send" class="w-3.5 h-3.5"></i> Send test email</button>
+                  <button class="btn btn-g text-xs py-1.5 px-3" type="button" id="emCopyRoles"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy role emails for Apps Script</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1290,7 +1316,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection,
          onSnapshot, query, orderBy, limit, serverTimestamp, writeBatch,
-         getDocs, where, startAfter }
+         getDocs, where, startAfter, runTransaction }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ---------------- config ---------------- */
@@ -1757,6 +1783,15 @@ const SITE_DEFAULTS = {
   maxGuests: 4,
   maxNights: 3,
   googleAppsScriptWebhookUrl: '',
+  emailRouting: {
+    sendGuest: true,
+    events: {
+      BOOKING:   ['super_admin','manager','accountant'],
+      CONFIRMED: ['super_admin','manager','caretaker','accountant'],
+      DECLINED:  ['super_admin','manager','accountant'],
+      ENQUIRY:   ['super_admin','manager']
+    }
+  },
   addons: [
     { title:'Airport Pickup (Private AC Cab)', desc:'Comfortable transfer from Jaipur Airport straight to Amer Fort lane.', price:1400, active:false },
     { title:'Candlelight Terrace Setup', desc:'Warm brass diyas, rose petals & private seating facing the fort.', price:1800, active:false },
@@ -1826,6 +1861,7 @@ function paintSite(){
   $('sMaxGuests').value = v('maxGuests');
   if ($('sMaxNights')) $('sMaxNights').value = v('maxNights') || 3;
   $('sWebhook').value = v('googleAppsScriptWebhookUrl');
+  paintEmailRouting();
   $('siteMeta').textContent = SITE.updatedBy ? ('Last saved by ' + SITE.updatedBy) : '';
 }
 
@@ -2456,6 +2492,7 @@ $('saveSite').addEventListener('click', async () => {
       checkOutTime: $('sCheckOut').value.trim(),
       baseGuests: base, maxGuests: max, maxNights: maxN,
       googleAppsScriptWebhookUrl: hook,
+      emailRouting: readEmailRouting(),
       updatedAt: serverTimestamp(), updatedBy: ME.email
     }, { merge:true });                    // merge keeps siteMode untouched
     logAudit('SITE_SAVED',''); toast('Site settings saved — live on the website');
@@ -3246,7 +3283,8 @@ async function verifyAndConfirm(id){
   if (claimed > 0 && !(Number(b.advancePaid) > 0)) patch.advancePaid = claimed;
   try {
     await updateDoc(doc(db,'bookings',id), patch);
-    logAudit('BOOKING_CONFIRMED', b.guestName + ' · ' + (ref||'')); toast('Confirmed — opening WhatsApp');
+    logAudit('BOOKING_CONFIRMED', b.guestName + ' · ' + (ref||'')); toast('Confirmed — sending email & opening WhatsApp');
+    fireBookingEmail('CONFIRMED', { ...b, ...patch });
     dispatch('booking', 'confirm', id);
   } catch (ex) { fail(ex, 'confirm that booking'); }
 }
@@ -3268,6 +3306,7 @@ async function declineBooking(id){
     const dates = b.blockedDates || nightList(b.checkIn, b.checkOut);
     try { await syncBlocks('', dates, [], true); } catch(e){ console.warn('unblock failed', e); }
     logAudit('BOOKING_DECLINED', b.guestName + ' · ' + (b.bookingId||''));
+    fireBookingEmail('DECLINED', { ...b, cancelled:true, status:'DECLINED' });
     toast('Booking declined — dates are now free again');
   } catch (ex) { fail(ex, 'decline that booking'); }
 }
@@ -3515,6 +3554,139 @@ async function syncBlocks(bookingRef, oldList, newList, cancelled){
   await batch.commit();
 }
 
+function adminSourceLetter(src){
+  const s = String(src || '').toLowerCase();
+  if (s.includes('insta')) return 'I';
+  if (s.includes('google') || s.includes('search')) return 'G';
+  if (s.includes('refer') || s.includes('infl')) return 'R';
+  if (s.includes('airbnb')) return 'A';
+  if (s.includes('make') || s.includes('mmt') || s.includes('goibibo')) return 'M';
+  if (s.includes('booking')) return 'B';
+  if (s.includes('agoda')) return 'O';
+  if (s.includes('expedia') || s.includes('vrbo')) return 'E';
+  if (s.includes('web') || s.includes('site')) return 'W';
+  return 'D'; // Direct / Admin / Phone / WhatsApp
+}
+async function nextAdminBookingRef(src){
+  const yy = String(new Date().getFullYear()).slice(-2);
+  const prefix = 'PH-' + yy + adminSourceLetter(src);
+  try {
+    const cRef = doc(db, 'counters', 'booking_seq');
+    const next = await runTransaction(db, async tx => {
+      const snap = await tx.get(cRef);
+      const cur = snap.exists() ? (Number(snap.data().seq) || 0) : 0;
+      const n = cur + 1;
+      tx.set(cRef, { seq: n }, { merge: true });
+      return n;
+    });
+    return prefix + String(next).padStart(3, '0');
+  } catch (e) {
+    return prefix + String(Math.floor(100 + Math.random() * 900));
+  }
+}
+
+/* ---- Role-Based Email Automation Helpers ---- */
+const EM_EVENTS = [
+  ['BOOKING',   'New website booking'],
+  ['CONFIRMED', 'Booking confirmed'],
+  ['DECLINED',  'Booking declined'],
+  ['ENQUIRY',   'Website enquiry']
+];
+const EM_ROLES = ['super_admin','manager','caretaker','accountant'];
+function getEmailRouting(){
+  const r = SITE.emailRouting || DEFAULTS.emailRouting;
+  return {
+    sendGuest: r.sendGuest !== false,
+    events: { ...DEFAULTS.emailRouting.events, ...(r.events || {}) }
+  };
+}
+function paintEmailRouting(){
+  const body = $('emRolesBody'); if (!body) return;
+  const r = getEmailRouting();
+  if ($('emGuestOn')) $('emGuestOn').checked = r.sendGuest;
+  body.innerHTML = EM_EVENTS.map(([ev, label]) => {
+    const picked = r.events[ev] || [];
+    return `<tr class="border-t border-[#f1e9dd]">
+      <td class="p-2 font-medium">${esc(label)}</td>
+      ${EM_ROLES.map(role => `<td class="p-2 text-center"><input type="checkbox" class="w-4 h-4 accent-[#A0472A]" data-em-ev="${ev}" data-em-role="${role}" ${picked.includes(role)?'checked':''} /></td>`).join('')}
+    </tr>`;
+  }).join('');
+}
+function readEmailRouting(){
+  const events = {};
+  EM_EVENTS.forEach(([ev]) => {
+    events[ev] = EM_ROLES.filter(role =>
+      document.querySelector(`[data-em-ev="${ev}"][data-em-role="${role}"]`)?.checked
+    );
+  });
+  return { sendGuest: $('emGuestOn') ? $('emGuestOn').checked : true, events };
+}
+async function fireBookingEmail(type, b){
+  const url = String(SITE.googleAppsScriptWebhookUrl || '').trim();
+  if (!url || !/\/exec(\?|$)/.test(url)) return false;
+  const routing = getEmailRouting();
+  const roles = routing.events[type] || ['super_admin'];
+  const activeTeam = (TEAM || []).filter(u => u.active !== false && u.email);
+  const notifyFull = [];
+  const notifyCaretaker = [];
+  activeTeam.forEach(u => {
+    if (!roles.includes(u.role)) return;
+    if (u.role === 'caretaker') notifyCaretaker.push(u.email);
+    else notifyFull.push(u.email);
+  });
+  if (roles.includes('super_admin') && SITE.email) notifyFull.push(SITE.email);
+  const payload = {
+    type,
+    sendGuest: routing.sendGuest,
+    notifyFull: [...new Set(notifyFull)],
+    notifyCaretaker: [...new Set(notifyCaretaker)],
+    bookingId: b.bookingId || b.id || '',
+    guestName: b.guestName || 'Guest',
+    phone: b.phone || '',
+    email: b.email || '',
+    checkIn: b.checkIn || '',
+    checkOut: b.checkOut || '',
+    checkInTime: SITE.checkInTime || '2:00 PM',
+    checkOutTime: SITE.checkOutTime || '11:00 AM',
+    nights: b.nights || nightsBetween(b.checkIn, b.checkOut) || 1,
+    guests: b.guests || 2,
+    packageTitle: b.packageTitle || '',
+    notes: b.notes || '',
+    paymentMethod: b.paymentMethod || 'UPI',
+    paymentOption: b.paymentOption || 'FULL',
+    paymentRef: b.paymentRef || b.utr || '',
+    utr: b.utr || '',
+    totalAmount: Number(b.totalAmount) || 0,
+    advanceClaimed: Number(b.advanceClaimed || b.advancePaid) || 0,
+    advancePaid: Number(b.advancePaid) || 0,
+    balanceDue: Math.max(0, (Number(b.totalAmount)||0) - (Number(b.advancePaid || b.advanceClaimed)||0)),
+    hostEmail: SITE.email || 'padharohouse@gmail.com',
+    hostPhone: SITE.displayPhone || '+91 94618 84005',
+    mapLink: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((SITE.mapLat||'26.987683983961603') + ',' + (SITE.mapLng||'75.8550010443521'))
+  };
+  try {
+    fetch(url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' }, body: JSON.stringify(payload) });
+    return true;
+  } catch (e) { console.warn('email webhook failed', e); return false; }
+}
+$('emTestBtn')?.addEventListener('click', () => {
+  const url = $('sWebhook')?.value?.trim() || SITE.googleAppsScriptWebhookUrl || '';
+  if (!url || !/\/exec(\?|$)/.test(url)) { toast('Paste and save your Apps Script /exec URL first'); return; }
+  const payload = { type:'TEST', triggeredBy: ME?.email || 'admin', notifyFull:[ME?.email || SITE.email || 'padharohouse@gmail.com'] };
+  fetch(url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' }, body: JSON.stringify(payload) });
+  toast('Test email sent to ' + (ME?.email || 'your email') + ' (check inbox in ~10s)');
+});
+$('emCopyRoles')?.addEventListener('click', () => {
+  const byRole = { super_admin:[], manager:[], caretaker:[], accountant:[] };
+  (TEAM || []).filter(u => u.active !== false && u.email).forEach(u => {
+    if (byRole[u.role]) byRole[u.role].push(u.email);
+  });
+  const snippet = 'var ROLE_RECIPIENTS = ' + JSON.stringify(byRole, null, 2) + ';';
+  navigator.clipboard?.writeText(snippet)
+    .then(() => toast('Copied ROLE_RECIPIENTS snippet — paste at top of apps-script/Code.gs'))
+    .catch(() => prompt('Copy this into apps-script/Code.gs:', snippet));
+});
+
 $('bkSave').addEventListener('click', async () => {
   const err = $('bkFormErr');
   const name = $('fName').value.trim(), phone = $('fPhone').value.trim();
@@ -3556,13 +3728,13 @@ $('bkSave').addEventListener('click', async () => {
     let ref = prev ? (prev.bookingId || prev.id) : null;
     if (id) { await updateDoc(doc(db,'bookings',id), data); toast('Booking updated'); }
     else {
-      data.bookingId = 'PH-' + new Date().getFullYear() + '-' +
-        Math.random().toString(36).slice(2,6).toUpperCase();
+      data.bookingId = await nextAdminBookingRef(data.source);
       data.status = 'CONFIRMED';
       data.createdAt = serverTimestamp(); data.dispatch = {};
       await addDoc(collection(db,'bookings'), data);
       ref = data.bookingId;
-      toast('Booking added');
+      if (data.email) fireBookingEmail('CONFIRMED', data);
+      toast('Booking added (' + data.bookingId + ')');
     }
     try { await syncBlocks(ref, prev ? prev.blockedDates : [], nights, data.cancelled); }
     catch (ex2) { console.warn('block sync failed', ex2); toast('Booking saved, but the calendar block failed'); }

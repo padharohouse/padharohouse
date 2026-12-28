@@ -1158,9 +1158,12 @@ $('submitBooking').addEventListener('click', async () => {
     }
   }
 
+  const emRouting = S('emailRouting') || {};
   // fire email webhook in background so guest sees confirmation INSTANTLY
   sendWebhook({
     type: 'BOOKING',
+    sendGuest: emRouting.sendGuest !== false,
+    roles: (emRouting.events && emRouting.events.BOOKING) ? emRouting.events.BOOKING : undefined,
     bookingId: BOOKING_REF, guestName: name, phone: phone, email: email,
     checkIn: fmtD(snapIn), checkOut: fmtD(snapOut),
     checkInTime: S('checkInTime'), checkOutTime: S('checkOutTime'),
