@@ -457,8 +457,90 @@ function doPost(e) {
   }
 }
 
-/* Optional health check when opening the /exec URL in a browser */
-function doGet() {
+/* Live iCal (.ics) feed for Airbnb / MakeMyTrip / Booking.com / Agoda:
+   Use your Web App URL + ?feed=ical   (e.g. https://script.google.com/macros/s/.../exec?feed=ical)
+   Reads publicly-readable `blocked_dates` (zero personal guest data exposed). */
+function addDaysIso(iso, days) {
+  var p = iso.split('-');
+  var dt = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + days));
+  return dt.toISOString().slice(0, 10);
+}
+function toIcsDate(iso) { return String(iso || '').replace(/-/g, '').slice(0, 8); }
+function groupBlockedRanges(dates) {
+  if (!dates.length) return [];
+  var uniq = {}, i;
+  for (i = 0; i < dates.length; i++) uniq[dates[i]] = true;
+  var sorted = Object.keys(uniq).sort();
+  var ranges = [], start = sorted[0], prev = sorted[0];
+  for (i = 1; i < sorted.length; i++) {
+    if (sorted[i] === addDaysIso(prev, 1)) {
+      prev = sorted[i];
+    } else {
+      ranges.push([start, addDaysIso(prev, 1)]);
+      start = sorted[i];
+      prev = sorted[i];
+    }
+  }
+  ranges.push([start, addDaysIso(prev, 1)]);
+  return ranges;
+}
+function buildIcalFeed() {
+  var base = 'https://firestore.googleapis.com/v1/projects/padharo-house/databases/(default)/documents/blocked_dates?pageSize=300';
+  var dates = [], token = '';
+  for (var page = 0; page < 10; page++) {
+    var url = token ? base + '&pageToken=' + encodeURIComponent(token) : base;
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) throw new Error('Firestore HTTP ' + res.getResponseCode());
+    var data = JSON.parse(res.getContentText() || '{}');
+    var docs = data.documents || [];
+    for (var i = 0; i < docs.length; i++) {
+      var f = docs[i].fields || {};
+      var dStr = (f.date && f.date.stringValue) || String(docs[i].name || '').split('/').pop();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) dates.push(dStr);
+    }
+    if (!data.nextPageToken) break;
+    token = data.nextPageToken;
+  }
+  var ranges = groupBlockedRanges(dates);
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  var lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Padharo House//Direct Booking Calendar//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:Padharo House — Blocked Dates',
+    'X-WR-TIMEZONE:Asia/Kolkata'
+  ];
+  for (var r = 0; r < ranges.length; r++) {
+    var s = ranges[r][0], e = ranges[r][1];
+    lines.push(
+      'BEGIN:VEVENT',
+      'UID:' + toIcsDate(s) + '-' + toIcsDate(e) + '@padharohouse.in',
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + toIcsDate(s),
+      'DTEND;VALUE=DATE:' + toIcsDate(e),
+      'SUMMARY:Reserved — Padharo House',
+      'STATUS:CONFIRMED',
+      'END:VEVENT'
+    );
+  }
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n') + '\r\n';
+}
+
+/* Health check OR live iCal feed (?feed=ical) when opened in a browser / OTA */
+function doGet(e) {
+  var feed = e && e.parameter && String(e.parameter.feed || '').toLowerCase();
+  if (feed === 'ical' || feed === 'ics') {
+    try {
+      return ContentService.createTextOutput(buildIcalFeed())
+        .setMimeType(ContentService.MimeType.ICAL);
+    } catch (err) {
+      return ContentService.createTextOutput('Calendar feed error: ' + err)
+        .setMimeType(ContentService.MimeType.TEXT);
+    }
+  }
   return ContentService.createTextOutput('Padharo House Mailer is active.')
     .setMimeType(ContentService.MimeType.TEXT);
 }
