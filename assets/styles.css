@@ -473,3 +473,64 @@ h1,h2,h3,h4,.font-serif{font-family:'Playfair Display',Georgia,serif;}
 @media (prefers-reduced-motion:reduce){
   .raja-jali,.raja-heritage::before,.raja-reels::after{animation:none!important;}
 }
+
+/* =========================================================
+   UI POLISH & MICRO-INTERACTIONS (Focus, Quotes, Fitts, Doherty)
+   ========================================================= */
+/* Global keyboard focus ring (keeps accessibility strong everywhere) */
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Hanging punctuation for editorial quotes & guest reviews */
+blockquote, .review-quote, .font-serif.italic {
+  hanging-punctuation: first allow-end;
+}
+
+/* Pulse-to-confirm & instant Doherty (<120ms) tactile feedback on buttons */
+.btn {
+  transition: transform 120ms cubic-bezier(.22,1,.36,1), background-color 180ms ease, box-shadow 220ms ease, border-color 180ms ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+@keyframes phPulseConfirm {
+  0%   { box-shadow: 0 0 0 0 rgba(160,71,42,.45); }
+  70%  { box-shadow: 0 0 0 12px rgba(160,71,42,0); }
+  100% { box-shadow: 0 0 0 0 rgba(160,71,42,0); }
+}
+.pulse-confirm { animation: phPulseConfirm 0.65s ease-out; }
+
+/* Crossfade icons with subtle blur utility */
+.icon-fade {
+  transition: opacity 220ms ease, filter 220ms ease, transform 220ms cubic-bezier(.22,1,.36,1);
+}
+.icon-fade.is-swapping { opacity: 0; filter: blur(4px); transform: scale(0.85); }
+
+/* Rubber-band / smooth elastic edge containment on horizontal carousels */
+.snap-row {
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Smooth in-place expand for FAQ <details> (progressive enhancement) */
+@supports (interpolate-size: allow-keywords) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+    transition: height 280ms cubic-bezier(.22,1,.36,1), opacity 240ms ease, content-visibility 280ms allow-discrete;
+  }
+  details[open]::details-content {
+    opacity: 1;
+    height: auto;
+  }
+}
+
+/* Fitts's law: comfortable >=44px mobile tap targets */
+@media (max-width: 767px) {
+  .btn, .mobile-dock a, summary { min-height: 44px; }
+}
