@@ -39,7 +39,7 @@
       fontFamily: { serif:['"Playfair Display"','serif'], sans:['Inter','sans-serif'] }
     }}};
   </script>
-  <link rel="stylesheet" href="assets/styles.css?v=20261222" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261230" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -147,8 +147,16 @@
           <div class="bg-white rounded-2xl p-6 border border-[#efe6da]">
             <h2 class="font-serif text-xl mb-1">1 · Choose your dates</h2>
             <p class="text-xs text-muted mb-4">Struck-out dates are already taken. Pick your check-in, then your check-out.</p>
-            <div id="calLoad" class="flex items-center gap-2 text-sm text-muted py-6 justify-center">
-              <span class="w-4 h-4 border-2 border-[#e6d8c6] border-t-terra rounded-full animate-spin"></span> Loading live availability…
+            <div id="calLoad" class="py-3 space-y-2.5" aria-live="polite" aria-label="Loading live availability">
+              <div class="grid grid-cols-7 gap-2">
+                <div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div>
+              </div>
+              <div class="grid grid-cols-7 gap-2">
+                <div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div><div class="ph-skeleton h-8"></div>
+              </div>
+              <div class="flex items-center justify-center gap-2 text-xs text-muted pt-1">
+                <span class="w-3.5 h-3.5 border-2 border-[#e6d8c6] border-t-terra rounded-full animate-spin"></span> Checking live availability…
+              </div>
             </div>
             <input type="text" id="dates" class="hidden" />
             <div id="dateErr" class="err mt-3" hidden></div>

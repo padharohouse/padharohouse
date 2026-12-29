@@ -328,3 +328,35 @@
 
   init();
 })();
+
+/* ===========================================================
+   LUXURY SCROLL PROGRESS BAR + GENTLE ARAVALLI SKYLINE PARALLAX
+   =========================================================== */
+(function () {
+  'use strict';
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bar = document.createElement('div');
+  bar.className = 'ph-scroll-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  const sky = document.querySelector('.skyline-parallax');
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    bar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4) + ')';
+    if (sky && !reduce) {
+      const r = sky.getBoundingClientRect();
+      if (r.bottom > -80 && r.top < window.innerHeight + 80) {
+        const shift = Math.max(-22, Math.min(22, (r.top - window.innerHeight * 0.5) * 0.055));
+        sky.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
+      }
+    }
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+})();
