@@ -60,6 +60,7 @@
       "founder": { "@id": "https://padharohouse.in/#host" },
       "sameAs": [
         "https://www.instagram.com/padharo_house",
+        "https://www.airbnb.co.in/h/padharohouse",
         "https://wa.me/919461884005"
       ],
       "areaServed": [
