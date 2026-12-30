@@ -3278,7 +3278,10 @@ function payCell(b){
   if (!m) return '<span class="text-muted text-xs">—</span>';
   const label = { UPI_DIRECT:'UPI direct', RAZORPAY:'Razorpay', BANK_TRANSFER:'Bank transfer' }[m] || m;
   const cls = m === 'RAZORPAY' ? 'bdg-blue' : m === 'BANK_TRANSFER' ? 'bdg-gray' : 'bdg-green';
-  const paidLabel = b.paymentOption === 'FULL' ? '100% paid' : '30% advance';
+  const totAmt = Number(b.totalAmount) || 0, paidAmt = Number(b.advancePaid || b.advanceClaimed) || 0;
+  const paidLabel = (b.paymentOption === 'FULL' || (totAmt > 0 && paidAmt >= totAmt)) ? '100% paid'
+    : (b.paymentOption === 'ADVANCE' ? '30% advance'
+    : (paidAmt > 0 ? 'Partial paid' : 'Full payment'));
   return `<span class="bdg ${cls}">${esc(label)}</span>
     <div class="text-[11px] text-muted mt-1">${esc(paidLabel)}</div>
     ${ref ? `<div class="text-[11px] font-mono text-ink break-all">${esc(ref)}</div>` : ''}`;
