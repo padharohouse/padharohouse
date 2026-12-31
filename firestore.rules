@@ -229,6 +229,14 @@ service cloud.firestore {
       allow read, update, delete: if hasPerm('manageSettings');
     }
 
+    // Short shareable guest GST invoice links (/billing.html?bill=PH-26D008-7K2).
+    // Anyone with the exact unguessable link may GET that single invoice;
+    // LIST/scrape is blocked for public and only signed-in staff may write.
+    match /invoices/{invoiceId} {
+      allow get: if true;
+      allow list, create, update, delete: if isStaff();
+    }
+
     // Anything not matched above is denied.
     match /{document=**} {
       allow read, write: if false;

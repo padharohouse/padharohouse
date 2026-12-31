@@ -3214,6 +3214,29 @@ function openGstBill(id){
   if (f && b) f.src = gstBillUrl(b) + '&embed=1';
   show('billing');
 }
+// Bridge: save short shareable guest GST invoice from billing.html iframe into Firestore invoices/{billId}
+window.addEventListener('message', async (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== 'PH_SAVE_GUEST_BILL') return;
+  const { billId, payload } = e.data;
+  try {
+    if (!billId || !payload) throw new Error('Missing invoice data');
+    await setDoc(doc(db, 'invoices', String(billId)), {
+      json: JSON.stringify(payload),
+      invoiceNo: String(payload.inv?.invoiceNo || ''),
+      bookingRef: String(payload.inv?.bookingRef || ''),
+      guestName: String(payload.inv?.customerName || ''),
+      updatedAt: serverTimestamp(),
+      updatedBy: ME?.email || ''
+    });
+    const url = 'https://padharohouse.in/billing.html?bill=' + encodeURIComponent(billId);
+    e.source?.postMessage({ type: 'PH_GUEST_BILL_SAVED', ok: true, billId, url }, e.origin);
+    toast('Short guest bill link saved & copied!');
+  } catch (ex) {
+    console.warn('guest bill save failed', ex);
+    e.source?.postMessage({ type: 'PH_GUEST_BILL_SAVED', ok: false, error: ex.code || ex.message }, e.origin);
+    toast('Could not save short link (deploy firestore.rules?) — copied fallback link');
+  }
+});
 function renderBookingRow(b){
   const n = nightsBetween(b.checkIn, b.checkOut), bal = balanceOf(b);
   const pastBadge = b.status === 'DECLINED' ? ' <span class="bdg bdg-red">Declined</span>'

@@ -1933,18 +1933,39 @@
       }
 
       
-      // Embed mode (inside Admin Console) + Clean Guest-Only Bill Share Link (?view=guest#bill=...)
+      // Embed mode (inside Admin Console) + Short Guest Bill Share Link (?bill=PH-26D008-7K2)
       const __qp = new URLSearchParams(location.search);
       const __isEmbed = __qp.get('embed') === '1';
-      const __isGuestView = __qp.get('view') === 'guest';
+      const __shortBillId = (__qp.get('bill') || '').trim();
+      const __isGuestView = __qp.get('view') === 'guest' || !!__shortBillId;
 
+      function makeShortBillId(){
+        const base = String(currentInvoice.bookingRef || currentInvoice.invoiceNo || 'PH')
+          .toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 14) || 'PH';
+        const suffix = Math.random().toString(36).slice(2, 5).toUpperCase();
+        return base + '-' + suffix;
+      }
+      function getBillPayload(){
+        return {
+          inv: currentInvoice,
+          biz: {
+            tradeName: settings.tradeName, legalName: settings.legalName, gstin: settings.gstin,
+            phone: settings.phone, email: settings.email, address: settings.address, state: settings.state,
+            bankName: settings.bankName, bankBranch: settings.bankBranch, accountName: settings.accountName,
+            accountNo: settings.accountNo, ifsc: settings.ifsc, upiId: settings.upiId, logoDataUrl: 'assets/logo-mark.png'
+          }
+        };
+      }
       function encodeBillLink(){
-        const payload = { inv: currentInvoice, biz: { tradeName: settings.tradeName, legalName: settings.legalName, gstin: settings.gstin, phone: settings.phone, email: settings.email, address: settings.address, state: settings.state, bankName: settings.bankName, bankBranch: settings.bankBranch, accountName: settings.accountName, accountNo: settings.accountNo, ifsc: settings.ifsc, upiId: settings.upiId, logoDataUrl: 'assets/logo-mark.png' } };
-        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        const bytes = new TextEncoder().encode(JSON.stringify(getBillPayload()));
         let bin = '';
         for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
         const b64 = btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
         return 'https://padharohouse.in/billing.html?view=guest#bill=' + b64;
+      }
+      function applyLoadedBillData(data){
+        if (data && data.inv) currentInvoice = Object.assign(makeNewInvoiceState(), data.inv);
+        if (data && data.biz) settings = Object.assign({}, DEFAULT_SETTINGS, settings, data.biz);
       }
       function decodeBillHash(){
         try {
@@ -1954,11 +1975,19 @@
           const bin = atob(b64);
           const bytes = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const data = JSON.parse(new TextDecoder().decode(bytes));
-          if (data.inv) currentInvoice = Object.assign(makeNewInvoiceState(), data.inv);
-          if (data.biz) settings = Object.assign({}, DEFAULT_SETTINGS, settings, data.biz);
+          applyLoadedBillData(JSON.parse(new TextDecoder().decode(bytes)));
           return true;
         } catch (e) { console.warn('bill decode failed', e); return false; }
+      }
+      async function fetchShortBill(billId){
+        const url = 'https://firestore.googleapis.com/v1/projects/padharo-house/databases/(default)/documents/invoices/' + encodeURIComponent(billId);
+        const res = await fetch(url);
+        if (!res.ok) return false;
+        const doc = await res.json();
+        const raw = doc && doc.fields && doc.fields.json && doc.fields.json.stringValue;
+        if (!raw) return false;
+        applyLoadedBillData(JSON.parse(raw));
+        return true;
       }
 
       if (__isEmbed) {
@@ -1966,11 +1995,26 @@
         if (backBtn) backBtn.classList.add('hidden');
       }
 
+      // Listen for Admin parent reply with the saved short URL
+      window.addEventListener('message', (e) => {
+        if (e.origin !== location.origin || !e.data || e.data.type !== 'PH_GUEST_BILL_SAVED') return;
+        const finalLink = e.data.ok && e.data.url ? e.data.url : encodeBillLink();
+        navigator.clipboard?.writeText(finalLink)
+          .then(() => showToast(e.data.ok ? 'Short link copied: ' + finalLink : 'Fallback link copied (publish firestore.rules for short links)'))
+          .catch(() => prompt('Copy this Guest Bill link:', finalLink));
+      });
+
       el('btnCopyGuestLink')?.addEventListener('click', () => {
+        if (__isEmbed && window.parent && window.parent !== window) {
+          const billId = makeShortBillId();
+          showToast('Creating short guest bill link…');
+          window.parent.postMessage({ type: 'PH_SAVE_GUEST_BILL', billId, payload: getBillPayload() }, location.origin);
+          return;
+        }
         const link = encodeBillLink();
         navigator.clipboard?.writeText(link)
-          .then(() => showToast('Clean Guest Bill link copied! Paste in WhatsApp or Email.'))
-          .catch(() => prompt('Copy this clean Guest Bill link:', link));
+          .then(() => showToast('Guest bill link copied! (Open via Admin for short links)'))
+          .catch(() => prompt('Copy this Guest Bill link:', link));
       });
 
       // Auto pre-fill invoice when opened from Padharo House Admin (?bookingId=&guestName=...)
@@ -2024,7 +2068,18 @@
         const vb = el('viewBuilder');
         if (vb) vb.className = 'block';
         const pill = el('previewStatusPill');
-        if (pill && !__loadedGuestBill) pill.textContent = 'Invoice preview';
+        if (pill && !__loadedGuestBill) pill.textContent = __shortBillId ? 'Loading bill…' : 'Invoice preview';
+        if (__shortBillId) {
+          fetchShortBill(__shortBillId).then(ok => {
+            if (ok) {
+              syncSettingsForm();
+              syncFormFromState();
+              if (pill) pill.textContent = 'Verified GST Invoice';
+            } else if (pill) {
+              pill.textContent = 'Invoice not found';
+            }
+          }).catch(() => { if (pill) pill.textContent = 'Could not load invoice'; });
+        }
       }
       if (window.lucide) window.lucide.createIcons();
     })();
