@@ -139,7 +139,11 @@
 
       <!-- Quick Action Buttons -->
       <div class="flex items-center gap-2">
-        <a href="admin.html#bookings" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 whitespace-nowrap"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Admin</a>
+        <a id="btnBackAdmin" href="admin.html#bookings" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 whitespace-nowrap"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Admin</a>
+        <button type="button" id="btnCopyGuestLink" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-[#5c1a1a] border border-amber-300/80 transition-colors whitespace-nowrap" title="Copy clean shareable link showing ONLY this guest's bill">
+          <i data-lucide="link-2" class="w-4 h-4 text-[#b88337]"></i>
+          <span class="hidden sm:inline">Guest Bill Link</span>
+        </button>
         <button type="button" id="btnSaveBillTop" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-slate-800 transition-colors">
           <i data-lucide="save" class="w-4 h-4 text-[#5c1a1a]"></i>
           <span class="hidden sm:inline">Save Bill</span>
@@ -1929,6 +1933,46 @@
       }
 
       
+      // Embed mode (inside Admin Console) + Clean Guest-Only Bill Share Link (?view=guest#bill=...)
+      const __qp = new URLSearchParams(location.search);
+      const __isEmbed = __qp.get('embed') === '1';
+      const __isGuestView = __qp.get('view') === 'guest';
+
+      function encodeBillLink(){
+        const payload = { inv: currentInvoice, biz: { tradeName: settings.tradeName, legalName: settings.legalName, gstin: settings.gstin, phone: settings.phone, email: settings.email, address: settings.address, state: settings.state, bankName: settings.bankName, bankBranch: settings.bankBranch, accountName: settings.accountName, accountNo: settings.accountNo, ifsc: settings.ifsc, upiId: settings.upiId, logoDataUrl: 'assets/logo-mark.png' } };
+        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        const b64 = btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+        return 'https://padharohouse.in/billing.html?view=guest#bill=' + b64;
+      }
+      function decodeBillHash(){
+        try {
+          if (!location.hash.startsWith('#bill=')) return false;
+          let b64 = location.hash.slice(6).replace(/-/g,'+').replace(/_/g,'/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const data = JSON.parse(new TextDecoder().decode(bytes));
+          if (data.inv) currentInvoice = Object.assign(makeNewInvoiceState(), data.inv);
+          if (data.biz) settings = Object.assign({}, DEFAULT_SETTINGS, settings, data.biz);
+          return true;
+        } catch (e) { console.warn('bill decode failed', e); return false; }
+      }
+
+      if (__isEmbed) {
+        const backBtn = el('btnBackAdmin');
+        if (backBtn) backBtn.classList.add('hidden');
+      }
+
+      el('btnCopyGuestLink')?.addEventListener('click', () => {
+        const link = encodeBillLink();
+        navigator.clipboard?.writeText(link)
+          .then(() => showToast('Clean Guest Bill link copied! Paste in WhatsApp or Email.'))
+          .catch(() => prompt('Copy this clean Guest Bill link:', link));
+      });
+
       // Auto pre-fill invoice when opened from Padharo House Admin (?bookingId=&guestName=...)
       (function applyBookingPrefill(){
         try {
@@ -1953,6 +1997,9 @@
         } catch (e) { console.warn('prefill failed', e); }
       })();
 
+      // Load shared guest bill snapshot if opened with ?view=guest#bill=...
+      const __loadedGuestBill = __isGuestView ? decodeBillHash() : false;
+
       // Initialize App
       populateStates();
       renderPresetButtons();
@@ -1961,6 +2008,24 @@
       renderRegister();
       bindEvents();
       updateMobilePanes();
+
+      if (__isGuestView) {
+        // Clean read-only invoice view for guests — hide all editor/admin controls
+        ['editorPane','btnBackAdmin','btnCopyGuestLink','btnSaveBillTop','navBuilder','navRegister','navSettings','mobNavBuilder','mobNavPreview','mobNavRegister','mobNavSettings'].forEach(id => {
+          const n = el(id); if (n) n.classList.add('hidden');
+        });
+        const nav = document.querySelector('header nav'); if (nav) nav.classList.add('hidden');
+        const mobStrip = document.querySelector('header > div:nth-child(2)'); if (mobStrip) mobStrip.classList.add('hidden');
+        const wrap = el('printAreaWrapper');
+        if (wrap) {
+          wrap.className = 'xl:col-span-12 max-w-[900px] mx-auto w-full';
+          wrap.style.position = 'static';
+        }
+        const vb = el('viewBuilder');
+        if (vb) vb.className = 'block';
+        const pill = el('previewStatusPill');
+        if (pill && !__loadedGuestBill) pill.textContent = 'Invoice preview';
+      }
       if (window.lucide) window.lucide.createIcons();
     })();
   </script>
