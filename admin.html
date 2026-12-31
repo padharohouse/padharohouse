@@ -115,6 +115,7 @@
     <nav class="space-y-1 flex-1 overflow-y-auto">
       <a data-tab="dashboard" class="active"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</a>
       <a data-tab="bookings" data-perm="viewBookings"><i data-lucide="calendar-check" class="w-4 h-4"></i> Bookings</a>
+      <a href="billing.html" data-perm="viewRevenue"><i data-lucide="receipt" class="w-4 h-4"></i> GST Billing</a>
       <a data-tab="calendar" data-perm="manageCalendar"><i data-lucide="calendar-days" class="w-4 h-4"></i> Calendar</a>
       <a data-tab="whatsapp" data-perm="whatsappQueue"><i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Queue</a>
       <a data-tab="pricing" data-perm="managePricing"><i data-lucide="indian-rupee" class="w-4 h-4"></i> Tariff</a>
@@ -206,8 +207,7 @@
       <section data-panel="bookings" hidden>
         <div class="flex flex-wrap items-center gap-3 mb-4">
           <div class="seg" id="bkSeg">
-            <button data-sub="upcoming" class="on">Upcoming</button>
-            <button data-sub="active">Active Stays</button>
+            <button data-sub="live" class="on">Active &amp; Upcoming</button>
             <button data-sub="past">Past Track Record</button>
           </div>
           <div class="relative flex-1 min-w-[200px] max-w-sm">
@@ -894,6 +894,17 @@
           </div>
 
           <div class="card p-5 space-y-3">
+            <h3 class="font-serif text-lg">Share Review &amp; Feedback Link</h3>
+            <p class="text-xs text-muted">Send this direct link to guests after checkout so they can leave a rating &amp; review:</p>
+            <div class="flex gap-2">
+              <input class="inp text-xs font-mono" id="rvShareUrl" value="https://padharohouse.in/#reviews" readonly />
+              <button class="btn btn-p text-xs shrink-0" type="button" id="rvCopyLink"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy</button>
+            </div>
+            <a class="btn btn-o text-xs w-full justify-center" target="_blank" rel="noopener"
+               href="https://wa.me/?text=Thank%20you%20for%20staying%20at%20Padharo%20House%20opposite%20Amer%20Fort!%20We%20would%20love%20your%20honest%20rating%20%26%20feedback%20here%3A%20https%3A%2F%2Fpadharohouse.in%2F%23reviews">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Share Link on WhatsApp
+            </a>
+            <hr class="border-[#efe6da] my-2" />
             <h3 class="font-serif text-lg">How Review Verification Works</h3>
             <ul class="text-xs text-muted space-y-2 leading-relaxed">
               <li>• Every review a guest submits on <b>padharohouse.in</b> starts as <b>Pending</b> — never auto-published.</li>
@@ -1401,7 +1412,7 @@ let BLOCKED = new Map();           // iso -> {reason}
 let PRICING = {}, TEMPLATES = {}, SITE = {}, PAY = {};
 let calView = (()=>{ const d = today0(); d.setDate(1); return d; })();
 let selA = null, selB = null;
-let bkSub = 'upcoming';
+let bkSub = 'live';
 const unsubs = [];
 
 const DEFAULT_TPL = {
@@ -1999,6 +2010,12 @@ function paintReviewQueue(){
   }));
 }
 $('rvGoSite')?.addEventListener('click', () => show('site'));
+$('rvCopyLink')?.addEventListener('click', () => {
+  const url = 'https://padharohouse.in/#reviews';
+  navigator.clipboard?.writeText(url)
+    .then(() => toast('Review link copied!'))
+    .catch(() => prompt('Copy this review link:', url));
+});
 
 function paintAddons(){
   const box = $('adList'); if (!box) return;
@@ -3167,73 +3184,107 @@ function phConfirm({ title='Please confirm', body='', okText='Confirm', cancelTe
 
 $('bkSearch')?.addEventListener('input', () => renderBookings());
 
+function gstBillUrl(b){
+  const q = new URLSearchParams({
+    bookingId: b.bookingId || b.id || '',
+    guestName: b.guestName || '',
+    phone: b.phone || '',
+    checkIn: b.checkIn || '',
+    checkOut: b.checkOut || '',
+    nights: String(nightsBetween(b.checkIn, b.checkOut) || 1),
+    guests: String(b.guests || 2),
+    total: String(Number(b.totalAmount) || 0),
+    paid: String(Number(b.advancePaid) || 0),
+    paymentMode: b.paymentMethod === 'BANK_TRANSFER' ? 'Bank Transfer' : (b.paymentMethod === 'RAZORPAY' ? 'Online' : 'UPI')
+  });
+  return 'billing.html?' + q.toString();
+}
+function renderBookingRow(b){
+  const n = nightsBetween(b.checkIn, b.checkOut), bal = balanceOf(b);
+  const pastBadge = b.status === 'DECLINED' ? ' <span class="bdg bdg-red">Declined</span>'
+                  : b.status === 'DELETED'  ? ' <span class="bdg bdg-gray">Deleted</span>'
+                  : b.cancelled             ? ' <span class="bdg bdg-red">Cancelled</span>' : '';
+  if (bkSub === 'past') return `<tr>
+    <td><b>${esc(b.guestName)}</b>${pastBadge}<div class="text-[11px] text-muted">${esc(b.bookingId||b.id.slice(0,6))}</div></td>
+    <td>${fmtShort(b.checkIn)} → ${fmtShort(b.checkOut)}</td>
+    <td>${n}</td>
+    <td>${MONEY(b.totalAmount)}</td>
+    <td><b>${MONEY(b.advancePaid)}</b>${(bal>0 && !b.cancelled)?`<div class="text-[11px] text-[#a12626]">${MONEY(bal)} unpaid</div>`:''}</td>
+    <td><span class="bdg bdg-gray">${esc(b.source||'direct')}</span></td>
+    <td><div class="flex gap-1.5 justify-end">
+      <button class="btn btn-g" data-card="${b.id}" title="Booking Confirmation Card"><i data-lucide="id-card" class="w-4 h-4"></i></button>
+      <a class="btn btn-g" href="${gstBillUrl(b)}" title="Open in GST Billing Tool"><i data-lucide="receipt" class="w-4 h-4"></i></a>
+      <button class="btn btn-g" data-inv="${b.id}" title="Quick printable invoice"><i data-lucide="file-text" class="w-4 h-4"></i></button>
+      <button class="btn btn-g" data-edit="${b.id}"><i data-lucide="pencil" class="w-4 h-4"></i></button></div></td>
+  </tr>`;
+  return `<tr>
+    <td><b>${esc(b.guestName)}</b><div class="text-[11px] text-muted">${esc(b.bookingId||b.id.slice(0,6))} · ${n} night${n>1?'s':''} · ${esc(b.guests||2)} guests</div></td>
+    <td><a class="text-terra font-semibold" href="https://wa.me/${waNumber(b.phone)}" target="_blank" rel="noopener">${esc(b.phone)}</a></td>
+    <td>${fmtShort(b.checkIn)}</td>
+    <td>${fmtShort(b.checkOut)}</td>
+    <td>${payCell(b)}</td>
+    <td>${MONEY(b.totalAmount)}</td>
+    <td>${MONEY(b.advancePaid)}</td>
+    <td>${bal > 0 ? `<b class="text-[#a12626]">${MONEY(bal)}</b>` : '<span class="bdg bdg-green">Paid</span>'}</td>
+    <td>
+      ${b.status === 'PENDING_VERIFICATION' ? '<span class="bdg bdg-amber">Verify</span>' : ''}
+      ${b.status === 'CONFIRMED' ? '<span class="bdg bdg-green">Confirmed</span>' : ''}
+      ${b.paymentMethod === 'RAZORPAY' && !b.paymentVerified ? '<span class="bdg bdg-amber">Check dashboard</span>' : ''}
+      ${b.checkedOut ? '<span class="bdg bdg-gray">Checked out</span>' : (b.checkedIn ? '<span class="bdg bdg-blue">Checked in</span>' : '')}
+    </td>
+    <td>
+      <div class="flex gap-1.5 flex-wrap">
+        ${!b.utrVerified ? `<button class="btn btn-p" data-vc="${b.id}">Verify &amp; Confirm</button>` : ''}
+        ${!b.utrVerified ? `<button class="btn btn-d" data-dec="${b.id}">Decline</button>` : ''}
+        ${!b.checkedIn && !b.checkedOut ? `<button class="btn btn-o" data-checkin="${b.id}">Check-in</button>` : ''}
+        ${b.checkedIn && !b.checkedOut ? `<button class="btn btn-o" data-checkout="${b.id}">Check-out</button>` : ''}
+        <button class="btn btn-g" data-card="${b.id}" title="Booking Confirmation Card"><i data-lucide="id-card" class="w-4 h-4"></i></button>
+        <a class="btn btn-g" href="${gstBillUrl(b)}" title="Open in GST Billing Tool"><i data-lucide="receipt" class="w-4 h-4"></i></a>
+        <button class="btn btn-g" data-inv="${b.id}" title="Quick printable invoice"><i data-lucide="file-text" class="w-4 h-4"></i></button>
+        <button class="btn btn-g" data-edit="${b.id}"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+      </div>
+    </td>
+  </tr>`;
+}
+
 function renderBookings(){
   const body = $('bkBody'); if (!body) return;
   const q = String($('bkSearch')?.value || '').trim().toLowerCase();
-  // cancelled / declined / deleted bookings stay visible in the Past ledger
-  const inSub = b => bkSub === 'past'
-    ? (phaseOf(b) === 'past' || phaseOf(b) === 'cancelled')
-    : phaseOf(b) === bkSub;
+  const isPastTab = bkSub === 'past';
   const matchesQ = b => {
     if (!q) return true;
     const hay = [b.bookingId, b.id, b.guestName, b.phone, b.email, b.utr, b.paymentRef, b.source].join(' ').toLowerCase();
     return hay.includes(q);
   };
-  const rows = BOOKINGS.filter(b => inSub(b) && matchesQ(b))
-    .sort((a,b) => String(a.checkIn||'').localeCompare(String(b.checkIn||'')) * (bkSub === 'past' ? -1 : 1));
-  $('pastStats').hidden = bkSub !== 'past';
-  $('bkEmpty').hidden = rows.length > 0;
+  $('pastStats').hidden = !isPastTab;
 
-  const head = bkSub === 'past'
+  const head = isPastTab
     ? ['Guest','Stay','Nights','Total','Collected','Source','']
     : ['Guest','Phone','Check-in','Check-out','Payment','Total','Paid','Balance','Status',''];
   $('bkHead').innerHTML = head.map(h => `<th>${h}</th>`).join('');
 
-  body.innerHTML = rows.map(b => {
-    const n = nightsBetween(b.checkIn, b.checkOut), bal = balanceOf(b);
-    const pastBadge = b.status === 'DECLINED' ? ' <span class="bdg bdg-red">Declined</span>'
-                    : b.status === 'DELETED'  ? ' <span class="bdg bdg-gray">Deleted</span>'
-                    : b.cancelled             ? ' <span class="bdg bdg-red">Cancelled</span>' : '';
-    if (bkSub === 'past') return `<tr>
-      <td><b>${esc(b.guestName)}</b>${pastBadge}<div class="text-[11px] text-muted">${esc(b.bookingId||b.id.slice(0,6))}</div></td>
-      <td>${fmtShort(b.checkIn)} → ${fmtShort(b.checkOut)}</td>
-      <td>${n}</td>
-      <td>${MONEY(b.totalAmount)}</td>
-      <td><b>${MONEY(b.advancePaid)}</b>${(bal>0 && !b.cancelled)?`<div class="text-[11px] text-[#a12626]">${MONEY(bal)} unpaid</div>`:''}</td>
-      <td><span class="bdg bdg-gray">${esc(b.source||'direct')}</span></td>
-      <td><div class="flex gap-1.5 justify-end">
-        <button class="btn btn-g" data-card="${b.id}" title="Booking Confirmation Card"><i data-lucide="id-card" class="w-4 h-4"></i></button>
-        <button class="btn btn-g" data-inv="${b.id}" title="Printable invoice"><i data-lucide="file-text" class="w-4 h-4"></i></button>
-        <button class="btn btn-g" data-edit="${b.id}"><i data-lucide="pencil" class="w-4 h-4"></i></button></div></td>
-    </tr>`;
-    return `<tr>
-      <td><b>${esc(b.guestName)}</b><div class="text-[11px] text-muted">${esc(b.bookingId||b.id.slice(0,6))} · ${n} night${n>1?'s':''} · ${esc(b.guests||2)} guests</div></td>
-      <td><a class="text-terra font-semibold" href="https://wa.me/${waNumber(b.phone)}" target="_blank" rel="noopener">${esc(b.phone)}</a></td>
-      <td>${fmtShort(b.checkIn)}</td>
-      <td>${fmtShort(b.checkOut)}</td>
-      <td>${payCell(b)}</td>
-      <td>${MONEY(b.totalAmount)}</td>
-      <td>${MONEY(b.advancePaid)}</td>
-      <td>${bal > 0 ? `<b class="text-[#a12626]">${MONEY(bal)}</b>` : '<span class="bdg bdg-green">Paid</span>'}</td>
-      <td>
-        ${b.status === 'PENDING_VERIFICATION' ? '<span class="bdg bdg-amber">Verify</span>' : ''}
-        ${b.status === 'CONFIRMED' ? '<span class="bdg bdg-green">Confirmed</span>' : ''}
-        ${b.paymentMethod === 'RAZORPAY' && !b.paymentVerified ? '<span class="bdg bdg-amber">Check dashboard</span>' : ''}
-        ${b.checkedOut ? '<span class="bdg bdg-gray">Checked out</span>' : (b.checkedIn ? '<span class="bdg bdg-blue">Checked in</span>' : '')}
-      </td>
-      <td>
-        <div class="flex gap-1.5 flex-wrap">
-          ${!b.utrVerified ? `<button class="btn btn-p" data-vc="${b.id}">Verify &amp; Confirm</button>` : ''}
-          ${!b.utrVerified ? `<button class="btn btn-d" data-dec="${b.id}">Decline</button>` : ''}
-          ${!b.checkedIn && !b.checkedOut ? `<button class="btn btn-o" data-checkin="${b.id}">Check-in</button>` : ''}
-          ${b.checkedIn && !b.checkedOut ? `<button class="btn btn-o" data-checkout="${b.id}">Check-out</button>` : ''}
-          <button class="btn btn-g" data-card="${b.id}" title="Booking Confirmation Card"><i data-lucide="id-card" class="w-4 h-4"></i></button>
-          <button class="btn btn-g" data-inv="${b.id}" title="Printable invoice"><i data-lucide="file-text" class="w-4 h-4"></i></button>
-          <button class="btn btn-g" data-edit="${b.id}"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-        </div>
-      </td>
-    </tr>`;
-  }).join('');
+  if (isPastTab) {
+    const rows = BOOKINGS.filter(b => (phaseOf(b) === 'past' || phaseOf(b) === 'cancelled') && matchesQ(b))
+      .sort((a,b) => String(b.checkIn||'').localeCompare(String(a.checkIn||'')));
+    $('bkEmpty').hidden = rows.length > 0;
+    body.innerHTML = rows.map(renderBookingRow).join('');
+  } else {
+    const active = BOOKINGS.filter(b => phaseOf(b) === 'active' && matchesQ(b))
+      .sort((a,b) => String(a.checkIn||'').localeCompare(String(b.checkIn||'')));
+    const upcoming = BOOKINGS.filter(b => phaseOf(b) === 'upcoming' && matchesQ(b))
+      .sort((a,b) => String(a.checkIn||'').localeCompare(String(b.checkIn||'')));
+    $('bkEmpty').hidden = (active.length + upcoming.length) > 0;
+    let html = '';
+    if (active.length) {
+      html += `<tr><td colspan="10" class="bg-[#eef6fb] text-[#28569e] text-[10px] font-bold uppercase tracking-wider py-2 px-4">Active Stay Now (${active.length})</td></tr>`;
+      html += active.map(renderBookingRow).join('');
+    }
+    if (upcoming.length) {
+      html += `<tr><td colspan="10" class="bg-cream text-terra text-[10px] font-bold uppercase tracking-wider py-2 px-4">Upcoming Stays (${upcoming.length})</td></tr>`;
+      html += upcoming.map(renderBookingRow).join('');
+    }
+    body.innerHTML = html;
+  }
 
   body.querySelectorAll('[data-edit]').forEach(x => x.addEventListener('click', () => openBooking(x.dataset.edit)));
   body.querySelectorAll('[data-checkin]').forEach(x => x.addEventListener('click', () => markCheckedIn(x.dataset.checkin)));

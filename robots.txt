@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /opening-soon/
 Disallow: /admin.html
+Disallow: /billing.html
 
 Sitemap: https://padharohouse.in/sitemap.xml

@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Padharo House — Luxury Heritage Stay &amp; Property Rental GST Billing</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
+          },
+          colors: {
+            sandstone: {
+              50: '#fdf9f3',
+              100: '#f9efe0',
+              200: '#eed8b8',
+              300: '#dfc092',
+              500: '#b88337',
+              600: '#986624',
+              700: '#762323',
+              800: '#5c1a1a',
+              900: '#421212'
+            },
+            royal: {
+              maroon: '#5c1a1a',
+              deep: '#3f1111',
+              gold: '#b8893c',
+              goldLight: '#e7d3ad',
+              ivory: '#fcfaf5'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f5f2eb;
+      color: #1e293b;
+    }
+    .font-heritage {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .invoice-paper {
+      background: #ffffff;
+      box-shadow: 0 18px 40px -15px rgba(63, 17, 17, 0.16), 0 0 0 1px rgba(184, 137, 60, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .invoice-gold-frame {
+      border: 1px solid #e7d3ad;
+    }
+    .royal-accent-bar {
+      background: linear-gradient(90deg, #421212 0%, #6d2020 45%, #b8893c 100%);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printAreaWrapper {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .invoice-paper {
+        box-shadow: none !important;
+        border: 1px solid #d6c29f !important;
+        border-radius: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200/90">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-full bg-white border border-amber-300/80 p-0.5 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+          <img id="headerLogoImg" src="assets/logo-mark.png" alt="Padharo House Emblem" class="w-full h-full object-contain rounded-full" />
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-heritage text-xl sm:text-2xl font-bold text-[#421212] tracking-tight truncate leading-none" id="headerTradeName">Padharo House</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#fdf8f0] text-[#5c1a1a] border border-[#e7d3ad]">GSTIN: 08AUFPG0740C1Z8</span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate mt-0.5">Boutique Heritage Stay &amp; Property Rental · Opposite Amer Fort, Jaipur</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center bg-stone-100 p-1 rounded-xl gap-1" aria-label="Main navigation">
+        <button type="button" id="navBuilder" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 bg-white text-[#5c1a1a] shadow-sm">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+          <span>Invoice Builder</span>
+        </button>
+        <button type="button" id="navRegister" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+          <span>Saved Bills</span>
+          <span id="savedCountBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-semibold bg-stone-200 text-slate-700">0</span>
+        </button>
+        <button type="button" id="navSettings" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="building-2" class="w-4 h-4"></i>
+          <span>Business &amp; Bank</span>
+        </button>
+      </nav>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex items-center gap-2">
+        <a href="admin.html#bookings" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 whitespace-nowrap"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Admin</a>
+        <button type="button" id="btnSaveBillTop" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-slate-800 transition-colors">
+          <i data-lucide="save" class="w-4 h-4 text-[#5c1a1a]"></i>
+          <span class="hidden sm:inline">Save Bill</span>
+        </button>
+        <button type="button" id="btnPrintTop" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#5c1a1a] hover:bg-[#421212] text-white shadow-sm transition-colors">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Strip -->
+    <div class="md:hidden border-t border-stone-200 px-3 py-2 flex items-center justify-between gap-1 bg-stone-50">
+      <button type="button" id="mobNavBuilder" class="mob-tab flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-center bg-white text-[#5c1a1a] shadow-sm">Builder</button>
+      <button type="button" id="mobNavPreview" class="mob-tab flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-center text-slate-600">Preview</button>
+      <button type="button" id="mobNavRegister" class="mob-tab flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-center text-slate-600">Bills (<span id="mobSavedCount">0</span>)</button>
+      <button type="button" id="mobNavSettings" class="mob-tab flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-center text-slate-600">Settings</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- VIEW 1: INVOICE BUILDER & LIVE PREVIEW -->
+    <div id="viewBuilder" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Invoice Editor -->
+      <section id="editorPane" class="no-print xl:col-span-5 space-y-5">
+
+        <!-- Action Strip -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="docType" class="rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#b8893c]">
+              <option value="TAX INVOICE">Tax Invoice (GST)</option>
+              <option value="PROFORMA INVOICE">Proforma Invoice</option>
+              <option value="RENT RECEIPT">Rent Receipt</option>
+            </select>
+            <div class="inline-flex rounded-lg bg-stone-100 p-0.5 border border-stone-200">
+              <button type="button" id="btnPriceExcl" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-[#5c1a1a] shadow-sm">GST Exclusive</button>
+              <button type="button" id="btnPriceIncl" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600">GST Inclusive</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnNewInvoice" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-stone-100 border border-stone-200 transition-colors">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              New Bill
+            </button>
+          </div>
+        </div>
+
+        <!-- Invoice & Rental Period Metadata -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="calendar-days" class="w-4 h-4 text-[#986624]"></i>
+              Invoice &amp; Stay / Rental Period
+            </h2>
+            <span id="editingBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Editing Saved Bill</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="invoiceNo" class="block text-xs font-medium text-slate-600 mb-1">Invoice Number</label>
+              <input id="invoiceNo" type="text" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="invoiceDate" class="block text-xs font-medium text-slate-600 mb-1">Invoice Date</label>
+              <input id="invoiceDate" type="date" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="dueDate" class="block text-xs font-medium text-slate-600 mb-1">Due Date</label>
+              <input id="dueDate" type="date" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div>
+              <label for="propertyUnit" class="block text-xs font-medium text-slate-600 mb-1">Suite / Property Unit</label>
+              <input id="propertyUnit" type="text" placeholder="e.g. The Amber Suite" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="periodFrom" class="block text-xs font-medium text-slate-600 mb-1">Check-in / From</label>
+              <input id="periodFrom" type="date" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="periodTo" class="block text-xs font-medium text-slate-600 mb-1">Check-out / To</label>
+              <input id="periodTo" type="date" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="guestCount" class="block text-xs font-medium text-slate-600 mb-1">Guests / Occupancy (Optional)</label>
+              <input id="guestCount" type="text" placeholder="e.g. 2 Adults (Check-in 2 PM · Check-out 11 AM)" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="bookingRef" class="block text-xs font-medium text-slate-600 mb-1">Booking / Lease Reference</label>
+              <input id="bookingRef" type="text" placeholder="e.g. Direct / WhatsApp / Airbnb Ref" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+          </div>
+
+          <div id="periodHelperBar" class="hidden flex items-center justify-between bg-[#fdf9f3] border border-[#e7d3ad] rounded-lg px-3 py-2 text-xs text-[#5c1a1a]">
+            <span id="periodDurationText">Duration: 2 nights</span>
+            <button type="button" id="btnApplyDaysToItems" class="font-semibold text-[#762323] hover:underline">Apply qty to first item</button>
+          </div>
+        </div>
+
+        <!-- Tenant / Guest Details -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="user-round" class="w-4 h-4 text-[#986624]"></i>
+            Bill To (Guest / Tenant Details)
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="customerName" class="block text-xs font-medium text-slate-600 mb-1">Guest / Tenant / Company Name *</label>
+              <input id="customerName" type="text" placeholder="e.g. Aarav Mehta / Heritage Travels Pvt. Ltd." class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="customerGstin" class="block text-xs font-medium text-slate-600 mb-1">Customer GSTIN (Optional for B2B)</label>
+              <input id="customerGstin" type="text" maxlength="15" placeholder="e.g. 08AAAAA0000A1Z5" class="w-full uppercase rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="customerPhone" class="block text-xs font-medium text-slate-600 mb-1">Phone / WhatsApp</label>
+              <input id="customerPhone" type="tel" placeholder="+91 98XXXXXXXX" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="customerState" class="block text-xs font-medium text-slate-600 mb-1">Guest / Tenant State</label>
+              <select id="customerState" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]"></select>
+            </div>
+          </div>
+
+          <div>
+            <label for="customerAddress" class="block text-xs font-medium text-slate-600 mb-1">Billing Address</label>
+            <input id="customerAddress" type="text" placeholder="Street, Locality, City, PIN Code" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-stone-100">
+            <div>
+              <label for="taxMode" class="block text-xs font-medium text-slate-600 mb-1">GST Supply Type (PoS: Rajasthan 08)</label>
+              <select id="taxMode" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]">
+                <option value="INTRA">CGST + SGST (Intra-State — Sec. 12(3) IGST Act)</option>
+                <option value="INTER">IGST (Inter-State Supply)</option>
+              </select>
+            </div>
+            <div>
+              <label for="reverseCharge" class="block text-xs font-medium text-slate-600 mb-1">Reverse Charge Applicable (RCM)</label>
+              <select id="reverseCharge" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]">
+                <option value="No">No (Forward Charge)</option>
+                <option value="Yes">Yes (Tax Payable under RCM)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rental Services & Line Items -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-[#986624]"></i>
+              Stay, Rental Services &amp; Charges
+            </h2>
+            <button type="button" id="btnAddRow" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#fdf9f3] text-[#5c1a1a] hover:bg-[#f9efe0] border border-[#e7d3ad] transition-colors">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Add Custom Line
+            </button>
+          </div>
+
+          <!-- Quick Add SAC Presets -->
+          <div>
+            <p class="text-[11px] font-medium text-slate-500 mb-2">Quick-add Padharo House &amp; rental presets (2026 GST slabs):</p>
+            <div id="presetButtons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Dynamic Line Items Container -->
+          <div id="itemsContainer" class="space-y-3"></div>
+
+          <!-- GST Tariff Slab Tip -->
+          <div id="slabWarningBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 flex items-start gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+            <div id="slabWarningText"></div>
+          </div>
+        </div>
+
+        <!-- Adjustments, Payment & Notes -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="indian-rupee" class="w-4 h-4 text-[#986624]"></i>
+            Deposits, Payments &amp; Notes
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="securityDeposit" class="block text-xs font-medium text-slate-600 mb-1">Security Deposit (Non-GST ₹)</label>
+              <input id="securityDeposit" type="number" min="0" step="1" value="0" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="amountPaid" class="block text-xs font-medium text-slate-600 mb-1">Advance / Paid Amount (₹)</label>
+              <input id="amountPaid" type="number" min="0" step="1" value="0" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <div>
+              <label for="paymentMode" class="block text-xs font-medium text-slate-600 mb-1">Payment Mode</label>
+              <select id="paymentMode" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]">
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer / NEFT">Bank Transfer / NEFT</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Debit / Credit Card</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="autoRoundOff" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 text-[#5c1a1a] focus:ring-[#b8893c]" />
+              <span>Auto round off Grand Total to nearest ₹1</span>
+            </label>
+            <button type="button" id="btnMarkFullPaid" class="text-xs font-semibold text-[#5c1a1a] hover:underline">Fill Full Amount as Paid</button>
+          </div>
+
+          <div>
+            <label for="invoiceNotes" class="block text-xs font-medium text-slate-600 mb-1">Terms &amp; Remarks</label>
+            <textarea id="invoiceNotes" rows="3" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#b8893c]"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-stone-100">
+            <button type="button" id="btnSaveBillBottom" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-stone-800 hover:bg-stone-900 text-white transition-colors">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              Save to Register
+            </button>
+            <button type="button" id="btnPrintBottom" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-[#5c1a1a] hover:bg-[#421212] text-white shadow-sm transition-colors">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              Print / Save PDF
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Premium A4 Tax Invoice Preview -->
+      <section id="printAreaWrapper" class="xl:col-span-7 xl:sticky xl:top-20">
+        <div class="no-print flex items-center justify-between mb-2.5 px-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#b8893c]"></i>
+            Premium Heritage A4 Tax Invoice Preview
+          </span>
+          <span id="previewStatusPill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Payment Due</span>
+        </div>
+
+        <div id="invoicePreview" class="invoice-paper rounded-2xl text-slate-900 text-[12px] leading-relaxed">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: SAVED BILLS & GSTR-1 REGISTER -->
+    <div id="viewRegister" class="hidden no-print space-y-5">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total Billed</p>
+          <p id="kpiTotalBilled" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums">₹0.00</p>
+          <p id="kpiBillCount" class="text-[11px] text-slate-500 mt-0.5">0 invoices saved</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total GST Collected</p>
+          <p id="kpiTotalGst" class="text-xl sm:text-2xl font-bold text-[#5c1a1a] mt-1 tabular-nums">₹0.00</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">CGST + SGST / IGST</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Amount Received</p>
+          <p id="kpiTotalPaid" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1 tabular-nums">₹0.00</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Settled collections</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Balance Receivable</p>
+          <p id="kpiTotalBalance" class="text-xl sm:text-2xl font-bold text-amber-700 mt-1 tabular-nums">₹0.00</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Pending dues</p>
+        </div>
+      </div>
+
+      <!-- Register Controls & Table -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+            <div class="relative flex-1 max-w-xs">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="registerSearch" type="text" placeholder="Search invoice #, guest, suite..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+            </div>
+            <select id="registerStatusFilter" class="rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#b8893c]">
+              <option value="ALL">All Statuses</option>
+              <option value="PAID">Paid</option>
+              <option value="PARTIAL">Partial</option>
+              <option value="UNPAID">Unpaid</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnExportCsv" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition-colors">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Export CSV (GSTR-1)
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-stone-50 border-b border-stone-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Invoice #</th>
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Guest / Tenant</th>
+                <th class="py-3 px-4">Unit / Period</th>
+                <th class="py-3 px-4 text-right">Taxable</th>
+                <th class="py-3 px-4 text-right">GST</th>
+                <th class="py-3 px-4 text-right">Grand Total</th>
+                <th class="py-3 px-4 text-center">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="registerTableBody" class="divide-y divide-stone-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: BUSINESS & BANK SETTINGS -->
+    <div id="viewSettings" class="hidden no-print max-w-3xl mx-auto space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Padharo House Brand &amp; GST Profile</h2>
+            <p class="text-xs text-slate-500">Pre-filled from your GST Registration Certificate &amp; padharohouse.in.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Regular GST · Rajasthan (08)</span>
+        </div>
+
+        <!-- Custom Logo Upload -->
+        <div class="flex flex-wrap items-center gap-4 p-3.5 rounded-xl bg-[#fcfaf5] border border-[#e7d3ad]">
+          <div class="w-16 h-16 rounded-full bg-white border border-[#d9be8d] p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+            <img id="settingsLogoPreview" src="assets/logo-mark.png" alt="Logo preview" class="w-full h-full object-contain rounded-full" />
+          </div>
+          <div class="flex-1 min-w-[200px]">
+            <p class="text-xs font-bold text-[#421212]">Brand Crest / Logo</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">Displayed on your Tax Invoice header and watermark. Upload your own PNG/JPG or keep the Padharo House heritage crest.</p>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-stone-100 text-slate-800 border border-stone-300 cursor-pointer">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5 text-[#5c1a1a]"></i>
+                Upload Custom Logo
+                <input id="inputCustomLogo" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="btnResetLogo" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-stone-100">Reset Default Crest</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="setTradeName" class="block text-xs font-medium text-slate-600 mb-1">Brand / Trade Name</label>
+            <input id="setTradeName" type="text" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+          </div>
+          <div>
+            <label for="setTagline" class="block text-xs font-medium text-slate-600 mb-1">Brand Tagline</label>
+            <input id="setTagline" type="text" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+          </div>
+          <div>
+            <label for="setGstin" class="block text-xs font-medium text-slate-600 mb-1">GSTIN</label>
+            <input id="setGstin" type="text" maxlength="15" class="w-full uppercase rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono text-slate-900" />
+          </div>
+          <div>
+            <label for="setPrefix" class="block text-xs font-medium text-slate-600 mb-1">Invoice Number Prefix</label>
+            <input id="setPrefix" type="text" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+          </div>
+          <div>
+            <label for="setPhone" class="block text-xs font-medium text-slate-600 mb-1">Phone / WhatsApp</label>
+            <input id="setPhone" type="tel" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+          </div>
+          <div>
+            <label for="setEmail" class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+            <input id="setEmail" type="email" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+          </div>
+          <div>
+            <label for="setWebsite" class="block text-xs font-medium text-slate-600 mb-1">Website</label>
+            <input id="setWebsite" type="text" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+          </div>
+          <div>
+            <label for="setInstagram" class="block text-xs font-medium text-slate-600 mb-1">Instagram Handle</label>
+            <input id="setInstagram" type="text" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+          </div>
+        </div>
+
+        <div>
+          <label for="setAddress" class="block text-xs font-medium text-slate-600 mb-1">Registered Place of Business Address</label>
+          <textarea id="setAddress" rows="2" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-stone-100 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Bank &amp; UPI Payment Details (Optional)</h3>
+            <p class="text-xs text-slate-500">Fill in to display bank transfer or UPI instructions on printed invoices.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="setBankName" class="block text-xs font-medium text-slate-600 mb-1">Bank Name &amp; Branch</label>
+              <input id="setBankName" type="text" placeholder="e.g. State Bank of India, Amer Road" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+            </div>
+            <div>
+              <label for="setAccountNo" class="block text-xs font-medium text-slate-600 mb-1">Account Number</label>
+              <input id="setAccountNo" type="text" placeholder="Enter bank A/C number" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+            </div>
+            <div>
+              <label for="setIfsc" class="block text-xs font-medium text-slate-600 mb-1">IFSC Code</label>
+              <input id="setIfsc" type="text" placeholder="e.g. SBIN0000XXX" class="w-full uppercase rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+            </div>
+            <div>
+              <label for="setUpi" class="block text-xs font-medium text-slate-600 mb-1">UPI ID</label>
+              <input id="setUpi" type="text" placeholder="e.g. padharohouse@upi" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="setDefaultTerms" class="block text-xs font-medium text-slate-600 mb-1">Default Invoice Terms &amp; Conditions</label>
+          <textarea id="setDefaultTerms" rows="3" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-slate-900"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-100">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnExportBackup" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-slate-800">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              Backup JSON
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-slate-800 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              Restore JSON
+              <input id="inputRestoreBackup" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <button type="button" id="btnSaveSettings" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-sm font-semibold bg-[#5c1a1a] hover:bg-[#421212] text-white shadow-sm">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            Save Business Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- In-Page Confirmation Modal -->
+  <div id="confirmModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-stone-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmModalTitle" class="text-sm font-bold text-slate-900">Confirm Action</h3>
+          <p id="confirmModalBody" class="text-xs text-slate-600 mt-1">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="btnConfirmCancel" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-slate-700">Cancel</button>
+        <button type="button" id="btnConfirmOk" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-[#421212] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 border border-[#b8893c]/40">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-[#e7d3ad]"></i>
+      <span id="toastMessage">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_LOGO_SRC = "assets/logo-mark.png";
+
+      const STORAGE_KEYS = {
+        SETTINGS: 'padharo_house_settings_v2',
+        BILLS: 'padharo_house_bills_v1',
+        SEQ: 'padharo_house_seq_v1'
+      };
+
+      const INDIAN_STATES = [
+        ['08', 'Rajasthan'],
+        ['01', 'Jammu & Kashmir'], ['02', 'Himachal Pradesh'], ['03', 'Punjab'],
+        ['04', 'Chandigarh'], ['05', 'Uttarakhand'], ['06', 'Haryana'],
+        ['07', 'Delhi'], ['09', 'Uttar Pradesh'], ['10', 'Bihar'],
+        ['11', 'Sikkim'], ['12', 'Arunachal Pradesh'], ['13', 'Nagaland'],
+        ['14', 'Manipur'], ['15', 'Mizoram'], ['16', 'Tripura'],
+        ['17', 'Meghalaya'], ['18', 'Assam'], ['19', 'West Bengal'],
+        ['20', 'Jharkhand'], ['21', 'Odisha'], ['22', 'Chhattisgarh'],
+        ['23', 'Madhya Pradesh'], ['24', 'Gujarat'], ['26', 'Dadra & Nagar Haveli and Daman & Diu'],
+        ['27', 'Maharashtra'], ['29', 'Karnataka'], ['30', 'Goa'],
+        ['31', 'Lakshadweep'], ['32', 'Kerala'], ['33', 'Tamil Nadu'],
+        ['34', 'Puducherry'], ['35', 'Andaman & Nicobar Islands'], ['36', 'Telangana'],
+        ['37', 'Andhra Pradesh'], ['38', 'Ladakh']
+      ];
+
+      const SERVICE_PRESETS = [
+        { label: 'The Amber Suite (≤ ₹7,500)', desc: 'The Amber Suite — Private Heritage Stay with Breakfast (Opposite Amer Fort)', sac: '996311', unit: 'Nights', rate: 5500, gst: 5 },
+        { label: 'The Amber Suite (> ₹7,500)', desc: 'The Amber Suite — Exclusive Heritage Stay with Breakfast', sac: '996311', unit: 'Nights', rate: 9000, gst: 18 },
+        { label: 'Extra Guest / Bedding', desc: 'Extra Guest & Bedding Charges (The Amber Suite)', sac: '996311', unit: 'Nights', rate: 1500, gst: 5 },
+        { label: 'Commercial Property Rent', desc: 'Monthly Commercial Property / Premises Rental', sac: '997212', unit: 'Months', rate: 25000, gst: 18 },
+        { label: 'Event / Courtyard Rent', desc: 'Haveli Courtyard / Private Heritage Venue Rental', sac: '997212', unit: 'Days', rate: 15000, gst: 18 },
+        { label: 'Residential Rent (Exempt)', desc: 'Monthly Residential Dwelling Rent (Exempt u/s 12/2017)', sac: '997211', unit: 'Months', rate: 15000, gst: 0 },
+        { label: 'Skylight Dining / Meals', desc: 'In-House Rajasthani Dinner / Curated Meal Service', sac: '996331', unit: 'Fixed', rate: 1500, gst: 5 },
+        { label: 'Airport / Cab Transfer', desc: 'Jaipur Airport / Railway Station Private Pickup & Drop', sac: '996412', unit: 'Fixed', rate: 1500, gst: 5 }
+      ];
+
+      const DEFAULT_SETTINGS = {
+        tradeName: 'Padharo House',
+        tagline: 'Where Heritage Meets Hospitality · Boutique Heritage Stay Opposite Amer Fort',
+        gstin: '08AUFPG0740C1Z8',
+        stateName: 'Rajasthan',
+        stateCode: '08',
+        address: '1st Floor, 10 (53) 77/91/2, Krishna Bhawan Ojha Ji Ki Haveli, Amer Road, Near Rama Krishna Sweets and Snacks, Devisinghpura, Jaipur, Rajasthan - 302028',
+        phone: '+91 94618 84005',
+        email: 'padharohouse@gmail.com',
+        website: 'padharohouse.in',
+        instagram: '@padharo_house',
+        logoDataUrl: '',
+        prefix: 'PH/26-27/',
+        bankName: '',
+        accountNo: '',
+        ifsc: '',
+        upi: '',
+        defaultTerms: '1. Check-in: 2:00 PM · Check-out: 11:00 AM (valid govt. photo ID required at check-in).\n2. Place of Supply is Rajasthan (08) under Sec. 12(3) of the IGST Act, 2017.\n3. All disputes are subject to Jaipur, Rajasthan jurisdiction.'
+      };
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Storage unavailable in restricted context
+        }
+      }
+
+      function getActiveLogoSrc() {
+        return settings.logoDataUrl || DEFAULT_LOGO_SRC;
+      }
+
+      function getTodayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function addDaysISO(iso, days) {
+        const d = new Date(iso + 'T00:00:00');
+        if (isNaN(d.getTime())) return iso;
+        d.setDate(d.getDate() + days);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function formatDateIN(iso) {
+        if (!iso) return '—';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function formatINR(num) {
+        const safe = Number.isFinite(num) ? num : 0;
+        return '₹' + safe.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function numberToIndianWords(amount) {
+        const num = Math.max(0, Number(amount) || 0);
+        const rupees = Math.floor(num);
+        const paise = Math.round((num - rupees) * 100);
+
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+          'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        function twoDigit(n) {
+          if (n === 0) return '';
+          if (n < 20) return ones[n];
+          return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+        }
+
+        function threeDigit(n) {
+          const h = Math.floor(n / 100);
+          const rem = n % 100;
+          return (h ? ones[h] + ' Hundred' + (rem ? ' ' : '') : '') + twoDigit(rem);
+        }
+
+        function convertInt(n) {
+          if (n === 0) return 'Zero';
+          let res = '';
+          const crore = Math.floor(n / 10000000);
+          n %= 10000000;
+          const lakh = Math.floor(n / 100000);
+          n %= 100000;
+          const thousand = Math.floor(n / 1000);
+          n %= 1000;
+          if (crore) res += convertInt(crore) + ' Crore ';
+          if (lakh) res += twoDigit(lakh) + ' Lakh ';
+          if (thousand) res += twoDigit(thousand) + ' Thousand ';
+          if (n) res += threeDigit(n);
+          return res.trim();
+        }
+
+        let words = 'Rupees ' + convertInt(rupees);
+        if (paise > 0) {
+          words += ' and ' + twoDigit(paise) + ' Paise';
+        }
+        return words + ' Only';
+      }
+
+      // App State
+      let settings = Object.assign({}, DEFAULT_SETTINGS, safeReadStorage(STORAGE_KEYS.SETTINGS, {}));
+      let savedBills = safeReadStorage(STORAGE_KEYS.BILLS, []);
+      if (!Array.isArray(savedBills)) savedBills = [];
+      let nextSeq = Number(safeReadStorage(STORAGE_KEYS.SEQ, 1)) || 1;
+      let activeView = 'builder';
+      let mobilePane = 'builder';
+      let pendingDeleteId = null;
+
+      function makeNewInvoiceState() {
+        const today = getTodayISO();
+        return {
+          id: null,
+          docType: 'TAX INVOICE',
+          pricingMode: 'EXCL',
+          invoiceNo: `${settings.prefix}${String(nextSeq).padStart(3, '0')}`,
+          invoiceDate: today,
+          dueDate: addDaysISO(today, 7),
+          propertyUnit: 'The Amber Suite — Private Heritage Suite',
+          periodFrom: today,
+          periodTo: addDaysISO(today, 2),
+          guestCount: '2 Guests (Breakfast Included)',
+          bookingRef: 'Direct Booking',
+          customerName: '',
+          customerGstin: '',
+          customerPhone: '',
+          customerState: '08-Rajasthan',
+          customerAddress: '',
+          taxMode: 'INTRA',
+          reverseCharge: 'No',
+          securityDeposit: 0,
+          amountPaid: 0,
+          paymentMode: 'UPI',
+          autoRoundOff: true,
+          notes: settings.defaultTerms,
+          items: [
+            {
+              id: 'item_' + Date.now(),
+              desc: 'The Amber Suite — Private Heritage Stay with Breakfast (Opposite Amer Fort)',
+              sac: '996311',
+              unit: 'Nights',
+              qty: 2,
+              rate: 5500,
+              discount: 0,
+              gst: 5
+            }
+          ]
+        };
+      }
+
+      let currentInvoice = makeNewInvoiceState();
+
+      // Calculation Engine
+      function computeInvoice(inv) {
+        const isIncl = inv.pricingMode === 'INCL';
+        const isIntra = inv.taxMode === 'INTRA';
+        const isReceipt = inv.docType === 'RENT RECEIPT';
+        let totalTaxable = 0;
+        let totalCgst = 0;
+        let totalSgst = 0;
+        let totalIgst = 0;
+        let totalDiscount = 0;
+        const sacMap = {};
+        const warnings = [];
+
+        const computedItems = inv.items.map((it) => {
+          const qty = Math.max(0, Number(it.qty) || 0);
+          const rate = Math.max(0, Number(it.rate) || 0);
+          const disc = Math.max(0, Number(it.discount) || 0);
+          const gstRate = isReceipt ? 0 : Math.max(0, Number(it.gst) || 0);
+
+          const grossLine = Math.max(0, qty * rate - disc);
+          let taxable = 0;
+          let taxAmt = 0;
+          if (isIncl && gstRate > 0) {
+            taxable = grossLine / (1 + gstRate / 100);
+            taxAmt = grossLine - taxable;
+          } else {
+            taxable = grossLine;
+            taxAmt = taxable * (gstRate / 100);
+          }
+
+          const cgst = isIntra ? taxAmt / 2 : 0;
+          const sgst = isIntra ? taxAmt / 2 : 0;
+          const igst = isIntra ? 0 : taxAmt;
+          const lineTotal = taxable + taxAmt;
+
+          totalTaxable += taxable;
+          totalCgst += cgst;
+          totalSgst += sgst;
+          totalIgst += igst;
+          totalDiscount += disc;
+
+          if (!isReceipt && String(it.sac).trim() === '996311' && rate > 0) {
+            const perUnitTaxable = isIncl && gstRate > 0 ? rate / (1 + gstRate / 100) : rate;
+            if (perUnitTaxable <= 7500 && gstRate === 18) {
+              warnings.push(`"${it.desc || 'Accommodation'}" has tariff ≤ ₹7,500/night (SAC 996311): under 2026 GST rules (Notification 15/2025-CT(R)), rooms up to ₹7,500/night attract 5% GST.`);
+            } else if (perUnitTaxable > 7500 && gstRate === 5) {
+              warnings.push(`"${it.desc || 'Accommodation'}" has tariff > ₹7,500/night (SAC 996311): rooms above ₹7,500/night attract 18% GST.`);
+            }
+          }
+
+          const sacKey = `${(it.sac || '—').trim()}|${gstRate}`;
+          if (!sacMap[sacKey]) {
+            sacMap[sacKey] = {
+              sac: (it.sac || '—').trim(),
+              gstRate,
+              taxable: 0,
+              cgst: 0,
+              sgst: 0,
+              igst: 0,
+              totalTax: 0
+            };
+          }
+          sacMap[sacKey].taxable += taxable;
+          sacMap[sacKey].cgst += cgst;
+          sacMap[sacKey].sgst += sgst;
+          sacMap[sacKey].igst += igst;
+          sacMap[sacKey].totalTax += taxAmt;
+
+          return Object.assign({}, it, {
+            qty, rate, disc, gstRate, taxable, cgst, sgst, igst, taxAmt, lineTotal
+          });
+        });
+
+        const totalTax = totalCgst + totalSgst + totalIgst;
+        const deposit = Math.max(0, Number(inv.securityDeposit) || 0);
+        const subTotalWithTax = totalTaxable + totalTax + deposit;
+        let roundOff = 0;
+        let grandTotal = subTotalWithTax;
+        if (inv.autoRoundOff) {
+          grandTotal = Math.round(subTotalWithTax);
+          roundOff = grandTotal - subTotalWithTax;
+        }
+
+        const paid = Math.max(0, Number(inv.amountPaid) || 0);
+        const balance = Math.max(0, grandTotal - paid);
+
+        let status = 'UNPAID';
+        if (grandTotal > 0 && balance <= 0.01) status = 'PAID';
+        else if (paid > 0 && balance > 0.01) status = 'PARTIAL';
+
+        return {
+          items: computedItems,
+          sacSummary: Object.values(sacMap),
+          totalTaxable,
+          totalCgst,
+          totalSgst,
+          totalIgst,
+          totalTax,
+          totalDiscount,
+          deposit,
+          roundOff,
+          grandTotal,
+          paid,
+          balance,
+          status,
+          warnings
+        };
+      }
+
+      const el = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const toast = el('toast');
+        el('toastMessage').textContent = msg;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 2600);
+      }
+
+      function populateStates() {
+        const sel = el('customerState');
+        sel.innerHTML = INDIAN_STATES.map(([code, name]) =>
+          `<option value="${code}-${name}">${code} — ${name}</option>`
+        ).join('');
+      }
+
+      function renderPresetButtons() {
+        const container = el('presetButtons');
+        container.innerHTML = SERVICE_PRESETS.map((p, idx) => `
+          <button type="button" data-preset-idx="${idx}"
+            class="preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 hover:bg-[#f9efe0] hover:text-[#5c1a1a] text-slate-700 border border-stone-200 transition-colors">
+            + ${escapeHtml(p.label)}
+          </button>
+        `).join('');
+      }
+
+      function syncLogoElements() {
+        const src = getActiveLogoSrc();
+        el('headerLogoImg').src = src;
+        el('settingsLogoPreview').src = src;
+      }
+
+      function syncFormFromState() {
+        el('docType').value = currentInvoice.docType;
+        el('invoiceNo').value = currentInvoice.invoiceNo;
+        el('invoiceDate').value = currentInvoice.invoiceDate;
+        el('dueDate').value = currentInvoice.dueDate;
+        el('propertyUnit').value = currentInvoice.propertyUnit || '';
+        el('periodFrom').value = currentInvoice.periodFrom || '';
+        el('periodTo').value = currentInvoice.periodTo || '';
+        el('guestCount').value = currentInvoice.guestCount || '';
+        el('bookingRef').value = currentInvoice.bookingRef || '';
+        el('customerName').value = currentInvoice.customerName || '';
+        el('customerGstin').value = currentInvoice.customerGstin || '';
+        el('customerPhone').value = currentInvoice.customerPhone || '';
+        el('customerState').value = currentInvoice.customerState || '08-Rajasthan';
+        el('customerAddress').value = currentInvoice.customerAddress || '';
+        el('taxMode').value = currentInvoice.taxMode || 'INTRA';
+        el('reverseCharge').value = currentInvoice.reverseCharge || 'No';
+        el('securityDeposit').value = currentInvoice.securityDeposit || 0;
+        el('amountPaid').value = currentInvoice.amountPaid || 0;
+        el('paymentMode').value = currentInvoice.paymentMode || 'UPI';
+        el('autoRoundOff').checked = !!currentInvoice.autoRoundOff;
+        el('invoiceNotes').value = currentInvoice.notes || '';
+
+        const exclBtn = el('btnPriceExcl');
+        const inclBtn = el('btnPriceIncl');
+        if (currentInvoice.pricingMode === 'EXCL') {
+          exclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-[#5c1a1a] shadow-sm';
+          inclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600';
+        } else {
+          inclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-[#5c1a1a] shadow-sm';
+          exclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600';
+        }
+
+        el('editingBadge').classList.toggle('hidden', !currentInvoice.id);
+        updatePeriodHelper();
+        renderItemRows();
+        renderPreview();
+      }
+
+      function updatePeriodHelper() {
+        const from = currentInvoice.periodFrom;
+        const to = currentInvoice.periodTo;
+        const bar = el('periodHelperBar');
+        if (!from || !to) {
+          bar.classList.add('hidden');
+          return;
+        }
+        const d1 = new Date(from + 'T00:00:00');
+        const d2 = new Date(to + 'T00:00:00');
+        const diffDays = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        if (diffDays > 0) {
+          bar.classList.remove('hidden');
+          el('periodDurationText').textContent = `Selected stay / rental period: ${diffDays} ${diffDays === 1 ? 'night / day' : 'nights / days'}`;
+          el('btnApplyDaysToItems').dataset.days = String(diffDays);
+        } else {
+          bar.classList.add('hidden');
+        }
+      }
+
+      function renderItemRows() {
+        const container = el('itemsContainer');
+        if (!currentInvoice.items.length) {
+          container.innerHTML = `<div class="text-center py-6 border border-dashed border-stone-300 rounded-xl text-xs text-slate-500">No items added yet. Click a preset above or "+ Add Custom Line".</div>`;
+          return;
+        }
+
+        container.innerHTML = currentInvoice.items.map((item, idx) => `
+          <div class="item-card rounded-xl border border-stone-200 bg-stone-50/70 p-3 space-y-2.5" data-item-id="${item.id}">
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-md bg-[#f9efe0] text-[#5c1a1a] border border-[#e7d3ad] text-[11px] font-bold flex items-center justify-center shrink-0 mt-1.5">${idx + 1}</span>
+              <input type="text" data-field="desc" value="${escapeHtml(item.desc)}" placeholder="Service / Rental description"
+                class="item-input flex-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#b8893c]" />
+              <button type="button" data-remove-id="${item.id}" title="Remove line"
+                class="btn-remove-item p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">SAC Code</label>
+                <input type="text" data-field="sac" value="${escapeHtml(item.sac)}" maxlength="8"
+                  class="item-input w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-mono text-slate-800" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Unit</label>
+                <select data-field="unit" class="item-input w-full rounded-lg border border-stone-300 bg-white px-1.5 py-1.5 text-xs text-slate-800">
+                  ${['Nights', 'Months', 'Days', 'Sq.Ft', 'Fixed'].map((u) =>
+                    `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Qty</label>
+                <input type="number" data-field="qty" min="0" step="0.5" value="${item.qty}"
+                  class="item-input w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Rate (₹)</label>
+                <input type="number" data-field="rate" min="0" step="1" value="${item.rate}"
+                  class="item-input w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Discount (₹)</label>
+                <input type="number" data-field="discount" min="0" step="1" value="${item.discount}"
+                  class="item-input w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">GST %</label>
+                <select data-field="gst" class="item-input w-full rounded-lg border border-stone-300 bg-white px-1.5 py-1.5 text-xs font-semibold text-slate-900">
+                  ${[0, 5, 12, 18, 28].map((r) =>
+                    `<option value="${r}" ${Number(item.gst) === r ? 'selected' : ''}>${r}%</option>`
+                  ).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderPreview() {
+        const calc = computeInvoice(currentInvoice);
+        const isIntra = currentInvoice.taxMode === 'INTRA';
+        const isReceipt = currentInvoice.docType === 'RENT RECEIPT';
+        const logoSrc = getActiveLogoSrc();
+
+        const warnBox = el('slabWarningBox');
+        if (calc.warnings.length) {
+          warnBox.classList.remove('hidden');
+          el('slabWarningText').innerHTML = calc.warnings.map((w) => `<p>${escapeHtml(w)}</p>`).join('');
+        } else {
+          warnBox.classList.add('hidden');
+        }
+
+        const pill = el('previewStatusPill');
+        if (calc.status === 'PAID') {
+          pill.textContent = 'Paid in Full';
+          pill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else if (calc.status === 'PARTIAL') {
+          pill.textContent = 'Partially Paid';
+          pill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800';
+        } else {
+          pill.textContent = 'Payment Due';
+          pill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+
+        const custStateParts = (currentInvoice.customerState || '08-Rajasthan').split('-');
+        const custStateCode = custStateParts[0] || '08';
+        const custStateName = custStateParts.slice(1).join('-') || 'Rajasthan';
+
+        const hasBank = settings.bankName || settings.accountNo || settings.ifsc || settings.upi;
+
+        const itemsHtml = calc.items.map((it, idx) => `
+          <tr class="border-b border-[#efe5d5] align-top ${idx % 2 === 1 ? 'bg-[#fcfaf6]/70' : 'bg-white'}">
+            <td class="py-2.5 pl-3 pr-2 text-slate-500 font-medium">${idx + 1}</td>
+            <td class="py-2.5 pr-2">
+              <div class="font-semibold text-slate-900">${escapeHtml(it.desc || 'Property Rental / Stay Service')}</div>
+              ${it.disc > 0 ? `<div class="text-[10px] text-emerald-700 font-medium">Less Discount: -${formatINR(it.disc)}</div>` : ''}
+            </td>
+            <td class="py-2.5 px-1.5 font-mono text-[11px] text-slate-700">${escapeHtml(it.sac || '—')}</td>
+            <td class="py-2.5 px-1.5 text-right whitespace-nowrap tabular-nums">${it.qty} ${escapeHtml(it.unit)}</td>
+            <td class="py-2.5 px-1.5 text-right whitespace-nowrap tabular-nums">${formatINR(it.rate)}</td>
+            <td class="py-2.5 px-1.5 text-right whitespace-nowrap tabular-nums">${formatINR(it.taxable)}</td>
+            ${!isReceipt ? `<td class="py-2.5 px-1.5 text-right whitespace-nowrap tabular-nums font-medium text-[#5c1a1a]">${it.gstRate}%</td>` : ''}
+            <td class="py-2.5 pl-1.5 pr-3 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">${formatINR(it.lineTotal)}</td>
+          </tr>
+        `).join('');
+
+        const sacRowsHtml = !isReceipt && calc.sacSummary.length ? `
+          <div class="mt-5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#762323]">SAC-Wise GST Summary</span>
+              <span class="text-[10px] text-slate-500">All amounts in INR (₹)</span>
+            </div>
+            <table class="w-full border border-[#e7d3ad] rounded-lg overflow-hidden text-[10.5px] tabular-nums">
+              <thead>
+                <tr class="bg-[#faf4e8] border-b border-[#e7d3ad] text-[#421212]">
+                  <th class="py-1.5 px-2.5 text-left font-bold">SAC</th>
+                  <th class="py-1.5 px-2.5 text-right font-bold">Taxable Value</th>
+                  ${isIntra ? `
+                    <th class="py-1.5 px-2.5 text-right font-bold">CGST</th>
+                    <th class="py-1.5 px-2.5 text-right font-bold">SGST (Rajasthan)</th>
+                  ` : `
+                    <th class="py-1.5 px-2.5 text-right font-bold">IGST</th>
+                  `}
+                  <th class="py-1.5 px-2.5 text-right font-bold">Total Tax</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#f2e8d7]">
+                ${calc.sacSummary.map((s) => `
+                  <tr>
+                    <td class="py-1.5 px-2.5 font-mono font-semibold text-slate-800">${escapeHtml(s.sac)}</td>
+                    <td class="py-1.5 px-2.5 text-right">${formatINR(s.taxable)}</td>
+                    ${isIntra ? `
+                      <td class="py-1.5 px-2.5 text-right">${(s.gstRate / 2).toFixed(1)}% · ${formatINR(s.cgst)}</td>
+                      <td class="py-1.5 px-2.5 text-right">${(s.gstRate / 2).toFixed(1)}% · ${formatINR(s.sgst)}</td>
+                    ` : `
+                      <td class="py-1.5 px-2.5 text-right">${s.gstRate}% · ${formatINR(s.igst)}</td>
+                    `}
+                    <td class="py-1.5 px-2.5 text-right font-bold text-[#421212]">${formatINR(s.totalTax)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : '';
+
+        el('invoicePreview').innerHTML = `
+          <!-- Luxury Top Royal Ribbon -->
+          <div class="royal-accent-bar h-2 w-full"></div>
+
+          <div class="p-6 sm:p-8 relative">
+            <!-- Subtle Center Crest Watermark -->
+            <img src="${logoSrc}" alt="" aria-hidden="true"
+              class="pointer-events-none select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 object-contain opacity-[0.045]" />
+
+            <div class="relative z-10">
+              <!-- Premium Brand Header -->
+              <div class="flex flex-col sm:flex-row justify-between items-start gap-5 pb-5 border-b border-[#e2cca6]">
+                <div class="flex items-start gap-4">
+                  <div class="w-20 h-20 rounded-full bg-white border-2 border-[#d4b072] p-1 flex items-center justify-center shrink-0 shadow-sm">
+                    <img src="${logoSrc}" alt="${escapeHtml(settings.tradeName)} Logo" class="w-full h-full object-contain rounded-full" />
+                  </div>
+                  <div class="space-y-1">
+                    <h2 class="font-heritage text-3xl font-bold text-[#421212] tracking-tight leading-none">${escapeHtml(settings.tradeName)}</h2>
+                    ${settings.tagline ? `<p class="font-heritage italic text-[13.5px] text-[#8a6125] leading-snug">${escapeHtml(settings.tagline)}</p>` : ''}
+                    <p class="text-[10.5px] text-slate-600 max-w-md pt-0.5 leading-snug">${escapeHtml(settings.address)}</p>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[10.5px] text-slate-700">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded bg-[#faf4e8] border border-[#e7d3ad] text-[#421212] font-semibold">
+                        GSTIN: <span class="font-mono ml-1">${escapeHtml(settings.gstin)}</span>
+                      </span>
+                      <span><strong>State:</strong> ${escapeHtml(settings.stateName)} (${escapeHtml(settings.stateCode)})</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-slate-600">
+                      ${settings.phone ? `<span><strong>Ph / WA:</strong> ${escapeHtml(settings.phone)}</span>` : ''}
+                      ${settings.email ? `<span><strong>Email:</strong> ${escapeHtml(settings.email)}</span>` : ''}
+                      ${settings.website ? `<span><strong>Web:</strong> ${escapeHtml(settings.website)}</span>` : ''}
+                      ${settings.instagram ? `<span>${escapeHtml(settings.instagram)}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Document Title & Meta Card -->
+                <div class="w-full sm:w-auto sm:min-w-[205px] rounded-xl overflow-hidden border border-[#d9be8d] bg-[#fcfaf5] shrink-0">
+                  <div class="bg-[#421212] text-[#f6e7cc] px-3.5 py-2 text-center">
+                    <div class="text-[11px] font-bold uppercase tracking-[0.18em]">${escapeHtml(currentInvoice.docType)}</div>
+                    <div class="text-[9px] text-[#dfc092] uppercase tracking-widest mt-0.5">Original for Recipient</div>
+                  </div>
+                  <div class="p-3 space-y-1.5 text-[11px]">
+                    <div class="flex justify-between gap-3">
+                      <span class="text-slate-500">Invoice No.</span>
+                      <span class="font-mono font-bold text-[#421212]">${escapeHtml(currentInvoice.invoiceNo || '—')}</span>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                      <span class="text-slate-500">Invoice Date</span>
+                      <span class="font-semibold text-slate-900">${formatDateIN(currentInvoice.invoiceDate)}</span>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                      <span class="text-slate-500">Due Date</span>
+                      <span class="font-medium text-slate-800">${formatDateIN(currentInvoice.dueDate)}</span>
+                    </div>
+                    <div class="flex justify-between gap-3 pt-1 border-t border-[#efe5d5]">
+                      <span class="text-slate-500">Reverse Charge</span>
+                      <span class="font-semibold text-slate-800">${escapeHtml(currentInvoice.reverseCharge)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bill To & Stay Details Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
+                <div class="rounded-xl bg-[#fcfaf5] border border-[#eee3cf] p-3.5">
+                  <div class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#8a6125] mb-1">Billed To (Guest / Tenant)</div>
+                  <div class="text-sm font-bold text-[#421212]">${escapeHtml(currentInvoice.customerName || 'Walk-in Guest / Tenant')}</div>
+                  ${currentInvoice.customerAddress ? `<div class="text-[11px] text-slate-600 mt-0.5 leading-snug">${escapeHtml(currentInvoice.customerAddress)}</div>` : ''}
+                  <div class="text-[11px] text-slate-700 mt-1.5 space-y-0.5">
+                    <div><span class="text-slate-500">State:</span> <strong>${escapeHtml(custStateName)} (${escapeHtml(custStateCode)})</strong></div>
+                    ${currentInvoice.customerGstin ? `<div><span class="text-slate-500">Customer GSTIN:</span> <span class="font-mono font-semibold text-slate-900">${escapeHtml(currentInvoice.customerGstin.toUpperCase())}</span></div>` : ''}
+                    ${currentInvoice.customerPhone ? `<div><span class="text-slate-500">Phone:</span> ${escapeHtml(currentInvoice.customerPhone)}</div>` : ''}
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-[#fcfaf5] border border-[#eee3cf] p-3.5">
+                  <div class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#8a6125] mb-1">Suite / Property &amp; Stay Details</div>
+                  <div class="text-xs font-bold text-[#421212]">${escapeHtml(currentInvoice.propertyUnit || 'The Amber Suite — Padharo House')}</div>
+                  <div class="text-[11px] text-slate-700 mt-1.5 space-y-0.5">
+                    <div><span class="text-slate-500">Period:</span> <strong>${formatDateIN(currentInvoice.periodFrom)}</strong> to <strong>${formatDateIN(currentInvoice.periodTo)}</strong></div>
+                    ${currentInvoice.guestCount ? `<div><span class="text-slate-500">Occupancy:</span> ${escapeHtml(currentInvoice.guestCount)}</div>` : ''}
+                    ${currentInvoice.bookingRef ? `<div><span class="text-slate-500">Reference:</span> ${escapeHtml(currentInvoice.bookingRef)}</div>` : ''}
+                    <div><span class="text-slate-500">Place of Supply:</span> <strong>Rajasthan (08)</strong> · ${currentInvoice.pricingMode === 'INCL' ? 'GST Inclusive' : 'GST Exclusive'}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Luxury Line Items Table -->
+              <div class="mt-1 rounded-xl overflow-hidden border border-[#e7d3ad]">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-[#5c1a1a] text-[#fdf8f0] text-[10px] font-bold uppercase tracking-wider">
+                      <th class="py-2.5 pl-3 pr-2">#</th>
+                      <th class="py-2.5 pr-2">Description of Service</th>
+                      <th class="py-2.5 px-1.5">SAC</th>
+                      <th class="py-2.5 px-1.5 text-right">Qty</th>
+                      <th class="py-2.5 px-1.5 text-right">Rate</th>
+                      <th class="py-2.5 px-1.5 text-right">Taxable</th>
+                      ${!isReceipt ? `<th class="py-2.5 px-1.5 text-right">GST</th>` : ''}
+                      <th class="py-2.5 pl-1.5 pr-3 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${itemsHtml || `<tr><td colspan="8" class="py-5 text-center text-slate-400">Add stay or rental items from the editor</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Totals & Amount in Words -->
+              <div class="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+                <div class="sm:col-span-7 space-y-2.5">
+                  <div class="rounded-xl bg-[#fcfaf5] p-3.5 border border-[#e7d3ad]">
+                    <div class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#8a6125]">Total Invoice Value (In Words)</div>
+                    <div class="text-xs font-semibold text-[#421212] mt-1">${escapeHtml(numberToIndianWords(calc.grandTotal))}</div>
+                  </div>
+
+                  ${hasBank ? `
+                    <div class="rounded-xl bg-[#faf4e8]/70 p-3.5 border border-[#e7d3ad] text-[11px] space-y-0.5">
+                      <div class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#5c1a1a] mb-1">Bank &amp; UPI Payment Details</div>
+                      ${settings.bankName ? `<div><strong>Bank:</strong> ${escapeHtml(settings.bankName)}</div>` : ''}
+                      ${settings.accountNo ? `<div><strong>A/C No.:</strong> <span class="font-mono font-semibold">${escapeHtml(settings.accountNo)}</span></div>` : ''}
+                      ${settings.ifsc ? `<div><strong>IFSC:</strong> <span class="font-mono font-semibold">${escapeHtml(settings.ifsc)}</span></div>` : ''}
+                      ${settings.upi ? `<div><strong>UPI ID:</strong> <span class="font-mono font-semibold text-[#5c1a1a]">${escapeHtml(settings.upi)}</span></div>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="sm:col-span-5 rounded-xl border border-[#e7d3ad] overflow-hidden bg-white">
+                  <div class="p-3.5 space-y-1.5 text-[11.5px] tabular-nums">
+                    <div class="flex justify-between text-slate-600">
+                      <span>Taxable Subtotal</span>
+                      <span class="font-semibold text-slate-900">${formatINR(calc.totalTaxable)}</span>
+                    </div>
+                    ${!isReceipt && isIntra ? `
+                      <div class="flex justify-between text-slate-600">
+                        <span>CGST</span>
+                        <span class="font-medium text-slate-900">${formatINR(calc.totalCgst)}</span>
+                      </div>
+                      <div class="flex justify-between text-slate-600">
+                        <span>SGST (Rajasthan)</span>
+                        <span class="font-medium text-slate-900">${formatINR(calc.totalSgst)}</span>
+                      </div>
+                    ` : ''}
+                    ${!isReceipt && !isIntra ? `
+                      <div class="flex justify-between text-slate-600">
+                        <span>IGST</span>
+                        <span class="font-medium text-slate-900">${formatINR(calc.totalIgst)}</span>
+                      </div>
+                    ` : ''}
+                    ${calc.deposit > 0 ? `
+                      <div class="flex justify-between text-slate-600">
+                        <span>Security Deposit (Non-GST)</span>
+                        <span class="font-medium text-slate-900">${formatINR(calc.deposit)}</span>
+                      </div>
+                    ` : ''}
+                    ${Math.abs(calc.roundOff) >= 0.005 ? `
+                      <div class="flex justify-between text-slate-500 text-[11px]">
+                        <span>Round Off</span>
+                        <span>${calc.roundOff >= 0 ? '+' : ''}${calc.roundOff.toFixed(2)}</span>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="bg-[#421212] text-[#fdf8f0] px-3.5 py-2.5 flex justify-between items-center tabular-nums">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#e7d3ad]">Grand Total</span>
+                    <span class="text-base font-extrabold">${formatINR(calc.grandTotal)}</span>
+                  </div>
+
+                  ${calc.paid > 0 ? `
+                    <div class="px-3.5 py-2.5 bg-[#fcfaf5] border-t border-[#e7d3ad] space-y-1 text-[11.5px] tabular-nums">
+                      <div class="flex justify-between text-emerald-700 font-semibold">
+                        <span>Paid (${escapeHtml(currentInvoice.paymentMode)})</span>
+                        <span>-${formatINR(calc.paid)}</span>
+                      </div>
+                      <div class="flex justify-between font-bold text-[#421212] pt-1 border-t border-[#efe5d5]">
+                        <span>Balance Due</span>
+                        <span>${formatINR(calc.balance)}</span>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              ${sacRowsHtml}
+
+              <!-- Terms & Authorized Signatory (No Proprietor Name) -->
+              <div class="mt-6 pt-4 border-t border-[#e2cca6] grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                <div class="sm:col-span-7">
+                  <div class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#8a6125] mb-1">Terms, Check-in Policy &amp; Declaration</div>
+                  <div class="text-[10.5px] text-slate-600 whitespace-pre-line leading-relaxed">${escapeHtml(currentInvoice.notes || '')}</div>
+                </div>
+                <div class="sm:col-span-5 text-left sm:text-right">
+                  <div class="font-heritage text-base font-bold text-[#421212]">For ${escapeHtml(settings.tradeName)}</div>
+                  <div class="h-12"></div>
+                  <div class="inline-block border-t border-[#b8893c] pt-1 text-[10.5px] font-semibold text-slate-700 tracking-wide">
+                    Authorized Signatory
+                  </div>
+                </div>
+              </div>
+
+              <!-- Heritage Hospitality Footer -->
+              <div class="mt-5 pt-3 border-t border-[#f2e8d7] text-center text-[10px] text-[#8a6125] tracking-wide">
+                <span class="font-heritage italic text-xs font-semibold text-[#5c1a1a]">Khamma Ghani</span>
+                <span class="mx-1.5">·</span>
+                <span>Thank you for choosing ${escapeHtml(settings.tradeName)}, Opposite Amer Fort, Jaipur</span>
+                ${settings.website ? `<span class="mx-1.5">·</span><span>${escapeHtml(settings.website)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Royal Ribbon -->
+          <div class="royal-accent-bar h-1.5 w-full"></div>
+        `;
+      }
+
+      // Saved Bills Register
+      function renderRegister() {
+        el('savedCountBadge').textContent = String(savedBills.length);
+        el('mobSavedCount').textContent = String(savedBills.length);
+
+        const q = (el('registerSearch').value || '').trim().toLowerCase();
+        const statusFilter = el('registerStatusFilter').value;
+
+        let totalBilled = 0;
+        let totalGst = 0;
+        let totalPaid = 0;
+        let totalBalance = 0;
+
+        savedBills.forEach((b) => {
+          const c = computeInvoice(b);
+          totalBilled += c.grandTotal;
+          totalGst += c.totalTax;
+          totalPaid += Math.min(c.grandTotal, c.paid);
+          totalBalance += c.balance;
+        });
+
+        el('kpiTotalBilled').textContent = formatINR(totalBilled);
+        el('kpiBillCount').textContent = `${savedBills.length} ${savedBills.length === 1 ? 'invoice' : 'invoices'} saved`;
+        el('kpiTotalGst').textContent = formatINR(totalGst);
+        el('kpiTotalPaid').textContent = formatINR(totalPaid);
+        el('kpiTotalBalance').textContent = formatINR(totalBalance);
+
+        const filtered = savedBills.filter((b) => {
+          const c = computeInvoice(b);
+          if (statusFilter !== 'ALL' && c.status !== statusFilter) return false;
+          if (q) {
+            const hay = `${b.invoiceNo} ${b.customerName} ${b.propertyUnit} ${b.customerPhone}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const tbody = el('registerTableBody');
+        if (!filtered.length) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="9" class="py-10 text-center text-slate-500 text-sm">
+                ${savedBills.length ? 'No bills match your search or filter.' : 'No saved bills yet. Create an invoice in the Builder tab and click "Save Bill".'}
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((b) => {
+          const c = computeInvoice(b);
+          const badgeClass = c.status === 'PAID'
+            ? 'bg-emerald-100 text-emerald-800'
+            : c.status === 'PARTIAL'
+              ? 'bg-blue-100 text-blue-800'
+              : 'bg-amber-100 text-amber-800';
+
+          return `
+            <tr class="hover:bg-stone-50/80 transition-colors">
+              <td class="py-3 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(b.invoiceNo)}</td>
+              <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatDateIN(b.invoiceDate)}</td>
+              <td class="py-3 px-4">
+                <div class="font-semibold text-slate-900">${escapeHtml(b.customerName || 'Walk-in Guest')}</div>
+                ${b.customerGstin ? `<div class="text-[11px] font-mono text-slate-500">${escapeHtml(b.customerGstin)}</div>` : ''}
+              </td>
+              <td class="py-3 px-4 text-xs text-slate-600">
+                <div>${escapeHtml(b.propertyUnit || '—')}</div>
+                <div class="text-[11px] text-slate-400">${formatDateIN(b.periodFrom)} – ${formatDateIN(b.periodTo)}</div>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap tabular-nums">${formatINR(c.totalTaxable)}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap text-[#5c1a1a] font-medium tabular-nums">${formatINR(c.totalTax)}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap font-bold text-slate-900 tabular-nums">${formatINR(c.grandTotal)}</td>
+              <td class="py-3 px-4 text-center">
+                <button type="button" data-toggle-status="${b.id}" title="Click to toggle Paid / Unpaid"
+                  class="btn-toggle-status px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">
+                  ${c.status}
+                </button>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-load-bill="${b.id}" class="btn-load-bill px-2 py-1 rounded-md text-xs font-semibold text-[#5c1a1a] hover:bg-[#fdf9f3]">Edit</button>
+                  <button type="button" data-print-bill="${b.id}" class="btn-print-bill px-2 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-stone-100">Print</button>
+                  <button type="button" data-delete-bill="${b.id}" class="btn-delete-bill p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete bill">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // Settings View Sync
+      function syncSettingsForm() {
+        el('setTradeName').value = settings.tradeName;
+        el('setTagline').value = settings.tagline || '';
+        el('setGstin').value = settings.gstin;
+        el('setPrefix').value = settings.prefix;
+        el('setPhone').value = settings.phone || '';
+        el('setEmail').value = settings.email || '';
+        el('setWebsite').value = settings.website || '';
+        el('setInstagram').value = settings.instagram || '';
+        el('setAddress').value = settings.address;
+        el('setBankName').value = settings.bankName || '';
+        el('setAccountNo').value = settings.accountNo || '';
+        el('setIfsc').value = settings.ifsc || '';
+        el('setUpi').value = settings.upi || '';
+        el('setDefaultTerms').value = settings.defaultTerms || '';
+        el('headerTradeName').textContent = settings.tradeName;
+        syncLogoElements();
+      }
+
+      function switchView(view) {
+        activeView = view;
+        el('viewBuilder').classList.toggle('hidden', view !== 'builder');
+        el('viewRegister').classList.toggle('hidden', view !== 'register');
+        el('viewSettings').classList.toggle('hidden', view !== 'settings');
+
+        const map = { builder: 'navBuilder', register: 'navRegister', settings: 'navSettings' };
+        Object.entries(map).forEach(([k, id]) => {
+          const btn = el(id);
+          if (k === view) {
+            btn.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 bg-white text-[#5c1a1a] shadow-sm';
+          } else {
+            btn.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+          }
+        });
+
+        updateMobilePanes();
+        if (view === 'register') renderRegister();
+        if (view === 'settings') syncSettingsForm();
+      }
+
+      function updateMobilePanes() {
+        const isSmall = window.innerWidth < 1280;
+        const editorPane = el('editorPane');
+        const previewPane = el('printAreaWrapper');
+        if (activeView === 'builder' && isSmall) {
+          editorPane.classList.toggle('hidden', mobilePane === 'preview');
+          previewPane.classList.toggle('hidden', mobilePane !== 'preview');
+        } else {
+          editorPane.classList.remove('hidden');
+          previewPane.classList.remove('hidden');
+        }
+
+        const mobButtons = {
+          builder: 'mobNavBuilder',
+          preview: 'mobNavPreview',
+          register: 'mobNavRegister',
+          settings: 'mobNavSettings'
+        };
+        const activeMob = activeView === 'builder' ? mobilePane : activeView;
+        Object.entries(mobButtons).forEach(([k, id]) => {
+          const btn = el(id);
+          btn.className = k === activeMob
+            ? 'mob-tab flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-center bg-white text-[#5c1a1a] shadow-sm'
+            : 'mob-tab flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-center text-slate-600';
+        });
+      }
+
+      function saveCurrentBill() {
+        if (!currentInvoice.invoiceNo.trim()) {
+          showToast('Please enter an invoice number.');
+          return;
+        }
+        const clone = JSON.parse(JSON.stringify(currentInvoice));
+        if (!clone.id) {
+          clone.id = 'bill_' + Date.now();
+          savedBills.unshift(clone);
+          nextSeq += 1;
+          safeWriteStorage(STORAGE_KEYS.SEQ, nextSeq);
+          currentInvoice.id = clone.id;
+        } else {
+          const idx = savedBills.findIndex((b) => b.id === clone.id);
+          if (idx >= 0) savedBills[idx] = clone;
+          else savedBills.unshift(clone);
+        }
+        safeWriteStorage(STORAGE_KEYS.BILLS, savedBills);
+        el('editingBadge').classList.remove('hidden');
+        renderRegister();
+        showToast(`Invoice ${clone.invoiceNo} saved to register.`);
+      }
+
+      function exportCsv() {
+        if (!savedBills.length) {
+          showToast('No saved bills to export yet.');
+          return;
+        }
+        const headers = ['Invoice No', 'Date', 'Doc Type', 'Guest/Tenant', 'Customer GSTIN', 'State', 'Property Unit', 'Period From', 'Period To', 'Taxable Value', 'CGST', 'SGST', 'IGST', 'Security Deposit', 'Grand Total', 'Paid', 'Balance', 'Status'];
+        const rows = savedBills.map((b) => {
+          const c = computeInvoice(b);
+          return [
+            b.invoiceNo, formatDateIN(b.invoiceDate), b.docType, b.customerName || 'Walk-in Guest',
+            b.customerGstin || '', b.customerState || '', b.propertyUnit || '',
+            formatDateIN(b.periodFrom), formatDateIN(b.periodTo),
+            c.totalTaxable.toFixed(2), c.totalCgst.toFixed(2), c.totalSgst.toFixed(2),
+            c.totalIgst.toFixed(2), c.deposit.toFixed(2), c.grandTotal.toFixed(2),
+            c.paid.toFixed(2), c.balance.toFixed(2), c.status
+          ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',');
+        });
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Padharo_House_GST_Register_${getTodayISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('GSTR-1 compatible CSV exported.');
+      }
+
+      function bindEvents() {
+        el('navBuilder').addEventListener('click', () => { mobilePane = 'builder'; switchView('builder'); });
+        el('navRegister').addEventListener('click', () => switchView('register'));
+        el('navSettings').addEventListener('click', () => switchView('settings'));
+
+        el('mobNavBuilder').addEventListener('click', () => { mobilePane = 'builder'; switchView('builder'); });
+        el('mobNavPreview').addEventListener('click', () => { mobilePane = 'preview'; switchView('builder'); });
+        el('mobNavRegister').addEventListener('click', () => switchView('register'));
+        el('mobNavSettings').addEventListener('click', () => switchView('settings'));
+
+        window.addEventListener('resize', updateMobilePanes);
+
+        const doPrint = () => {
+          if (activeView !== 'builder') switchView('builder');
+          window.print();
+        };
+        el('btnPrintTop').addEventListener('click', doPrint);
+        el('btnPrintBottom').addEventListener('click', doPrint);
+        el('btnSaveBillTop').addEventListener('click', saveCurrentBill);
+        el('btnSaveBillBottom').addEventListener('click', saveCurrentBill);
+
+        el('btnNewInvoice').addEventListener('click', () => {
+          currentInvoice = makeNewInvoiceState();
+          syncFormFromState();
+          showToast(`Started new bill ${currentInvoice.invoiceNo}`);
+        });
+
+        el('btnPriceExcl').addEventListener('click', () => {
+          currentInvoice.pricingMode = 'EXCL';
+          syncFormFromState();
+        });
+        el('btnPriceIncl').addEventListener('click', () => {
+          currentInvoice.pricingMode = 'INCL';
+          syncFormFromState();
+        });
+
+        const fieldBindings = [
+          ['docType', 'docType'],
+          ['invoiceNo', 'invoiceNo'],
+          ['invoiceDate', 'invoiceDate'],
+          ['dueDate', 'dueDate'],
+          ['propertyUnit', 'propertyUnit'],
+          ['periodFrom', 'periodFrom'],
+          ['periodTo', 'periodTo'],
+          ['guestCount', 'guestCount'],
+          ['bookingRef', 'bookingRef'],
+          ['customerName', 'customerName'],
+          ['customerGstin', 'customerGstin'],
+          ['customerPhone', 'customerPhone'],
+          ['customerState', 'customerState'],
+          ['customerAddress', 'customerAddress'],
+          ['taxMode', 'taxMode'],
+          ['reverseCharge', 'reverseCharge'],
+          ['securityDeposit', 'securityDeposit'],
+          ['amountPaid', 'amountPaid'],
+          ['paymentMode', 'paymentMode'],
+          ['invoiceNotes', 'notes']
+        ];
+
+        fieldBindings.forEach(([domId, prop]) => {
+          const node = el(domId);
+          node.addEventListener('input', () => {
+            currentInvoice[prop] = node.value;
+            if (prop === 'periodFrom' || prop === 'periodTo') updatePeriodHelper();
+            renderPreview();
+          });
+          node.addEventListener('change', () => {
+            currentInvoice[prop] = node.value;
+            if (prop === 'periodFrom' || prop === 'periodTo') updatePeriodHelper();
+            renderPreview();
+          });
+        });
+
+        el('autoRoundOff').addEventListener('change', (e) => {
+          currentInvoice.autoRoundOff = e.target.checked;
+          renderPreview();
+        });
+
+        el('btnApplyDaysToItems').addEventListener('click', (e) => {
+          const days = Number(e.currentTarget.dataset.days) || 1;
+          if (currentInvoice.items.length) {
+            currentInvoice.items[0].qty = days;
+            renderItemRows();
+            renderPreview();
+            showToast(`Updated quantity to ${days}.`);
+          }
+        });
+
+        el('btnMarkFullPaid').addEventListener('click', () => {
+          const calc = computeInvoice(currentInvoice);
+          currentInvoice.amountPaid = Number(calc.grandTotal.toFixed(2));
+          el('amountPaid').value = currentInvoice.amountPaid;
+          renderPreview();
+        });
+
+        el('presetButtons').addEventListener('click', (e) => {
+          const btn = e.target.closest('.preset-btn');
+          if (!btn) return;
+          const p = SERVICE_PRESETS[Number(btn.dataset.presetIdx)];
+          if (!p) return;
+          currentInvoice.items.push({
+            id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            desc: p.desc,
+            sac: p.sac,
+            unit: p.unit,
+            qty: 1,
+            rate: p.rate,
+            discount: 0,
+            gst: p.gst
+          });
+          renderItemRows();
+          renderPreview();
+        });
+
+        el('btnAddRow').addEventListener('click', () => {
+          currentInvoice.items.push({
+            id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            desc: '',
+            sac: '996311',
+            unit: 'Nights',
+            qty: 1,
+            rate: 0,
+            discount: 0,
+            gst: 5
+          });
+          renderItemRows();
+          renderPreview();
+        });
+
+        el('itemsContainer').addEventListener('input', (e) => {
+          const input = e.target.closest('.item-input');
+          if (!input) return;
+          const card = input.closest('.item-card');
+          const id = card.dataset.itemId;
+          const field = input.dataset.field;
+          const item = currentInvoice.items.find((x) => x.id === id);
+          if (!item) return;
+          item[field] = (field === 'qty' || field === 'rate' || field === 'discount' || field === 'gst')
+            ? Number(input.value) || 0
+            : input.value;
+          renderPreview();
+        });
+
+        el('itemsContainer').addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-remove-item');
+          if (!btn) return;
+          const id = btn.dataset.removeId;
+          currentInvoice.items = currentInvoice.items.filter((x) => x.id !== id);
+          renderItemRows();
+          renderPreview();
+        });
+
+        el('registerSearch').addEventListener('input', renderRegister);
+        el('registerStatusFilter').addEventListener('change', renderRegister);
+        el('btnExportCsv').addEventListener('click', exportCsv);
+
+        el('registerTableBody').addEventListener('click', (e) => {
+          const loadBtn = e.target.closest('.btn-load-bill');
+          if (loadBtn) {
+            const bill = savedBills.find((b) => b.id === loadBtn.dataset.loadBill);
+            if (bill) {
+              currentInvoice = JSON.parse(JSON.stringify(bill));
+              mobilePane = 'builder';
+              switchView('builder');
+              syncFormFromState();
+              showToast(`Loaded ${bill.invoiceNo} into editor.`);
+            }
+            return;
+          }
+
+          const printBtn = e.target.closest('.btn-print-bill');
+          if (printBtn) {
+            const bill = savedBills.find((b) => b.id === printBtn.dataset.printBill);
+            if (bill) {
+              currentInvoice = JSON.parse(JSON.stringify(bill));
+              switchView('builder');
+              syncFormFromState();
+              setTimeout(() => window.print(), 120);
+            }
+            return;
+          }
+
+          const toggleBtn = e.target.closest('.btn-toggle-status');
+          if (toggleBtn) {
+            const bill = savedBills.find((b) => b.id === toggleBtn.dataset.toggleStatus);
+            if (bill) {
+              const c = computeInvoice(bill);
+              bill.amountPaid = c.status === 'PAID' ? 0 : Number(c.grandTotal.toFixed(2));
+              safeWriteStorage(STORAGE_KEYS.BILLS, savedBills);
+              if (currentInvoice.id === bill.id) {
+                currentInvoice.amountPaid = bill.amountPaid;
+                el('amountPaid').value = bill.amountPaid;
+                renderPreview();
+              }
+              renderRegister();
+              showToast(`Marked ${bill.invoiceNo} as ${c.status === 'PAID' ? 'Unpaid' : 'Paid'}.`);
+            }
+            return;
+          }
+
+          const delBtn = e.target.closest('.btn-delete-bill');
+          if (delBtn) {
+            const bill = savedBills.find((b) => b.id === delBtn.dataset.deleteBill);
+            if (bill) {
+              pendingDeleteId = bill.id;
+              el('confirmModalTitle').textContent = `Delete ${bill.invoiceNo}?`;
+              el('confirmModalBody').textContent = 'This will permanently remove this invoice from your saved billing register.';
+              el('confirmModal').classList.remove('hidden');
+            }
+          }
+        });
+
+        el('btnConfirmCancel').addEventListener('click', () => {
+          pendingDeleteId = null;
+          el('confirmModal').classList.add('hidden');
+        });
+        el('btnConfirmOk').addEventListener('click', () => {
+          if (pendingDeleteId) {
+            savedBills = savedBills.filter((b) => b.id !== pendingDeleteId);
+            safeWriteStorage(STORAGE_KEYS.BILLS, savedBills);
+            if (currentInvoice.id === pendingDeleteId) {
+              currentInvoice.id = null;
+              el('editingBadge').classList.add('hidden');
+            }
+            pendingDeleteId = null;
+            renderRegister();
+            showToast('Invoice deleted from register.');
+          }
+          el('confirmModal').classList.add('hidden');
+        });
+
+        // Custom Logo Upload & Reset
+        el('inputCustomLogo').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            settings.logoDataUrl = String(reader.result || '');
+            safeWriteStorage(STORAGE_KEYS.SETTINGS, settings);
+            syncLogoElements();
+            renderPreview();
+            showToast('Custom logo updated on invoice.');
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        el('btnResetLogo').addEventListener('click', () => {
+          settings.logoDataUrl = '';
+          safeWriteStorage(STORAGE_KEYS.SETTINGS, settings);
+          syncLogoElements();
+          renderPreview();
+          showToast('Restored default Padharo House crest.');
+        });
+
+        el('btnSaveSettings').addEventListener('click', () => {
+          settings.tradeName = el('setTradeName').value.trim() || DEFAULT_SETTINGS.tradeName;
+          settings.tagline = el('setTagline').value.trim();
+          settings.gstin = el('setGstin').value.trim().toUpperCase() || DEFAULT_SETTINGS.gstin;
+          settings.prefix = el('setPrefix').value.trim() || DEFAULT_SETTINGS.prefix;
+          settings.phone = el('setPhone').value.trim();
+          settings.email = el('setEmail').value.trim();
+          settings.website = el('setWebsite').value.trim();
+          settings.instagram = el('setInstagram').value.trim();
+          settings.address = el('setAddress').value.trim() || DEFAULT_SETTINGS.address;
+          settings.bankName = el('setBankName').value.trim();
+          settings.accountNo = el('setAccountNo').value.trim();
+          settings.ifsc = el('setIfsc').value.trim().toUpperCase();
+          settings.upi = el('setUpi').value.trim();
+          settings.defaultTerms = el('setDefaultTerms').value.trim();
+          safeWriteStorage(STORAGE_KEYS.SETTINGS, settings);
+          el('headerTradeName').textContent = settings.tradeName;
+          renderPreview();
+          showToast('Business & bank settings saved.');
+        });
+
+        el('btnExportBackup').addEventListener('click', () => {
+          const payload = { settings, savedBills, nextSeq, exportedAt: new Date().toISOString() };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Padharo_House_Billing_Backup_${getTodayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup JSON downloaded.');
+        });
+
+        el('inputRestoreBackup').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(reader.result);
+              if (data.settings) settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+              if (Array.isArray(data.savedBills)) savedBills = data.savedBills;
+              if (Number(data.nextSeq)) nextSeq = Number(data.nextSeq);
+              safeWriteStorage(STORAGE_KEYS.SETTINGS, settings);
+              safeWriteStorage(STORAGE_KEYS.BILLS, savedBills);
+              safeWriteStorage(STORAGE_KEYS.SEQ, nextSeq);
+              syncSettingsForm();
+              renderRegister();
+              renderPreview();
+              showToast(`Restored ${savedBills.length} bills and business settings.`);
+            } catch (err) {
+              showToast('Invalid backup JSON file.');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      
+      // Auto pre-fill invoice when opened from Padharo House Admin (?bookingId=&guestName=...)
+      (function applyBookingPrefill(){
+        try {
+          const qp = new URLSearchParams(location.search);
+          if (!qp.has('guestName') && !qp.has('bookingId')) return;
+          if (qp.get('bookingId')) currentInvoice.bookingRef = qp.get('bookingId');
+          if (qp.get('guestName')) currentInvoice.customerName = qp.get('guestName');
+          if (qp.get('phone')) currentInvoice.customerPhone = qp.get('phone');
+          if (qp.get('checkIn')) currentInvoice.periodFrom = qp.get('checkIn');
+          if (qp.get('checkOut')) currentInvoice.periodTo = qp.get('checkOut');
+          if (qp.get('guests')) currentInvoice.guestCount = qp.get('guests');
+          if (qp.get('paid')) currentInvoice.amountPaid = Number(qp.get('paid')) || 0;
+          if (qp.get('paymentMode')) currentInvoice.paymentMode = qp.get('paymentMode');
+          const tot = Number(qp.get('total')) || 0;
+          const nts = Math.max(1, Number(qp.get('nights')) || 1);
+          if (tot > 0 && Array.isArray(currentInvoice.items) && currentInvoice.items.length) {
+            currentInvoice.pricingMode = 'INCL';
+            currentInvoice.items[0].qty = nts;
+            currentInvoice.items[0].rate = Math.round((tot / nts) * 100) / 100;
+            if (qp.get('bookingId')) currentInvoice.items[0].description = 'Heritage Suite Stay (' + qp.get('bookingId') + ')';
+          }
+        } catch (e) { console.warn('prefill failed', e); }
+      })();
+
+      // Initialize App
+      populateStates();
+      renderPresetButtons();
+      syncSettingsForm();
+      syncFormFromState();
+      renderRegister();
+      bindEvents();
+      updateMobilePanes();
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
